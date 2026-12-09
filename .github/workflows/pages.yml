@@ -40,6 +40,8 @@ jobs:
           if [ -d about ]; then cp -r about _site/; fi
           if [ -d contact ]; then cp -r contact _site/; fi
           if [ -d privacy ]; then cp -r privacy _site/; fi
+          if [ -d guides ]; then cp -r guides _site/; fi
+          cp _headers _site/ 2>/dev/null || true
           echo "Pages artifact contents:"
           ls -R _site
           echo "--- Verify no company docs in artifact ---"

@@ -1,7 +1,9 @@
 // KivuStack website v3 generator — data-driven multi-page static site.
 // Usage: node scripts/generate-site.cjs
-// Regenerates: index.html, apps/, products/<slug>/, about/, contact/, privacy/,
-// 404.html, sitemap.xml, assets/css/site.css, assets/js/site.js
+// Regenerates: index.html, apps/, products/<slug>/, guides/, about/, contact/, privacy/,
+// 404.html, sitemap.xml, _headers, assets/css/site.css, assets/js/site.js
+// Analytics: set GA_ID in assets/js/site.js output (generator JS string) to a real
+// G-XXXXXXXXXX measurement ID to enable gtag; empty = no analytics requests at all.
 // App facts (titles, downloads, ratings, updates) verified on Google Play 2026-12-09.
 // Media (assets/apps/<slug>/) downloaded separately via scripts/fetch-store-media.cjs.
 const fs = require('fs');
@@ -65,16 +67,118 @@ const APPS = [
     features:['Planned: a curated collection of Kinyarwanda children’s songs','Planned: a simple, child-friendly listening experience','Planned: sing-along favourites for home and classroom','Now available: the app’s privacy policy (link below)'],
     safety:'Privacy policy published in advance: https://perime.ndatimanah.workers.dev/amazinayabana. The app has not launched yet; final data practices will be confirmed at release.' },
 ];
+// ---- SEO data per product (verified from Play listings/policies 2026-12-09; keyword research via web search) ----
+const SEO = {
+  perime: { audience: "Learners preparing for Rwanda's provisional (theory) driving licence exam, driving-school students, and anyone refreshing road rules.", connectivity: 'Account & progress sync (internet)', countries: 'Rwanda', price: 'Free on Google Play',
+    keywords: { primary: 'amategeko y’umuhanda — Rwanda road rules practice', secondary: ['ikizamini cya provisoire ibibazo n’ibisubizo (provisional exam questions & answers)', 'permis de conduire Rwanda theory test', 'Rwanda driving licence exam practice'], longtail: ['how to prepare for the Rwanda provisional driving licence exam', 'provisoire ibibazo by’umuhanda practice questions'] },
+    howto: ['Study the road-rules lessons topic by topic in the app.', 'Take practice exams to learn the format and timing before the real test.', 'Review every mistake, revisit the related topic, and track your scores improving.'],
+    faqs: [['Is Perime App free?', 'Yes — Perime App is free of charge, with lessons, practice exams and progress tracking in the app.'], ['Is Perime an official government app?', 'No. Perime is an independent educational app built by KivuStack Ltd. It is not endorsed by the Rwanda National Police or any government institution; for official licensing information, use the Rwanda National Police and Irembo services.'], ['Does Perime replace a driving school?', 'No. Perime helps you learn the theory and prepare for the provisional (theory) exam. Practical driving lessons and the practical test still happen through accredited driving schools and official test centres.']] },
+  radio: { audience: 'Listeners in Rwanda and the diaspora who want live Rwandan FM and online radio on Android.', connectivity: 'Streams need internet · Station directory bundled for offline browsing', countries: 'Rwanda & Uganda station catalogs', price: 'Free on Google Play',
+    keywords: { primary: 'Rwanda radio live — listen to Rwandan FM stations online', secondary: ['Radio Rwanda 100.7 FM live', 'Kiss FM 102.3 live stream', 'Kigali FM stations frequencies'], longtail: ['how to listen to Rwanda FM radio live on Android', 'Rwandan radio stations abroad live stream'] },
+    howto: ['Open Rwanda Radio and pick a station — or search by name, city, genre or FM frequency.', 'Press play to stream the broadcaster live over mobile data or Wi-Fi.', 'Save favorites and use the sleep timer and equalizer for everyday listening.'],
+    faqs: [['Can I listen to Rwandan radio outside Rwanda?', 'Yes. Streams play over the internet, so the app works at home and abroad wherever you have a connection.'], ['Does the station directory work offline?', 'Yes — the Rwanda and Uganda station directories are bundled with the app. Playing a stream itself needs an internet connection.'], ['Is Rwanda Radio free?', 'Yes, free to download on Google Play. Some broadcasters still stream over plain HTTP, which is a property of their stream, explained in the app’s privacy policy.']] },
+  menya: { audience: 'Kinyarwanda speakers learning English — students, job seekers and travellers — following a structured path from first words to confident conversation.', connectivity: 'Offline-first learning; offline dictionary & translator', countries: 'Rwanda-first audience', price: 'Free to start on Google Play',
+    keywords: { primary: 'learn English from Kinyarwanda (kwiga icyongereza)', secondary: ['English lessons in Kinyarwanda app', 'Kinyarwanda English dictionary offline'], longtail: ['how to learn English speaking from Kinyarwanda for beginners', 'English grammar explained in Kinyarwanda'] },
+    howto: ['Follow the staged path: units and lessons unlock as you progress.', 'Revise daily words with Tombora flashcards and smart repetition.', 'Use the offline dictionary/translator and stage exams to test yourself and earn a certificate.'],
+    faqs: [['Do I need an account to start?', 'No — you can start free without an account and learn following the staged path.'], ['Can I learn offline?', 'Yes. The dictionary and translator work offline, and the course is designed for daily offline practice.'], ['Is Menya for complete beginners?', 'Yes — it starts from your first words and builds step by step to confident conversation, with every explanation in Kinyarwanda.']] },
+  indirimbozimana: { audience: 'Christians, worship leaders, choirs and anyone who loves praise and worship songs in Kinyarwanda.', connectivity: 'Hymn books on your phone', countries: 'Rwanda (Kinyarwanda hymns)', price: 'Free on Google Play',
+    keywords: { primary: 'indirimbo zo Gushimisha Imana — hymn book lyrics', secondary: ['indirimbo z’Agakiza hymns', 'Gushimisha hymn by number or title'], longtail: ['how to find a hymn by number during worship', 'Kinyarwanda worship hymns lyrics app'] },
+    howto: ['Open the app and search a hymn by its number or title.', 'Read the words comfortably — adjust the text size if you need it bigger.', 'Use it during services, choir practice and personal worship time.'],
+    faqs: [['Which hymn books are included?', 'Gushimisha Imana and Indirimbo z’Agakiza — the two hymn collections used widely in Rwandan churches.'], ['Can I search by hymn number?', 'Yes — search by number or by title to find a hymn in seconds instead of flipping through a paper book.'], ['Can I make the words bigger?', 'Yes. Text size adjustment is built in, so words stay readable on your phone during worship.']] },
+  cheatcodes: { audience: 'GTA story-mode players on PlayStation, Xbox, PC and phone who want verified cheat codes organized by game and platform.', connectivity: '100% offline database', countries: 'Global (English)', price: 'Free on Google Play',
+    keywords: { primary: 'GTA 5 cheats PS5 PS4 Xbox PC phone numbers', secondary: ['GTA San Andreas Vice City cheat codes list', 'GTA cheat codes app offline'], longtail: ['how to enter GTA cheat codes safely in story mode', 'GTA 6 cheat codes — what is confirmed so far'] },
+    howto: ['Save your game first in a separate slot, before entering any cheat.', 'Find the code in the app for your game and platform (buttons, PC command, or phone number).', 'Enter it in Story Mode during gameplay and watch for the activation message.'],
+    faqs: [['Do cheats work in GTA Online?', 'No. Cheat codes work in Story Mode only — they do nothing in GTA Online.'], ['Will cheats affect my achievements?', 'Activating cheats temporarily disables achievements/trophies for that session. Reload a save made before cheating to turn them back on.'], ['Are the GTA VI codes confirmed?', 'Not yet — the app clearly marks its VI section as predictions until real codes are verified after release.']] },
+  'currency-converter': { audience: 'Travellers, shoppers, businesses and anyone converting money, checking gold/metal prices or following crypto in 150+ currencies.', connectivity: 'Live rates online · Offline calculator built in', countries: 'Global — 150+ currencies', price: 'Free on Google Play',
+    keywords: { primary: 'currency converter 150+ currencies live exchange rates', secondary: ['gold price per gram today converter', 'BTC ETH USDT to USD calculator', 'USD to EUR GBP INR exchange rate'], longtail: ['how to convert USD to RWF and check gold price per gram', 'mid-market exchange rate explained'] },
+    howto: ['Enter an amount and choose the from/to currencies — popular pairs are one tap away.', 'Check gold, silver and crypto values against your currency, online when connected.', 'Use historical charts, favorites and price alerts; keep calculating offline with the built-in calculator.'],
+    faqs: [['How many currencies are supported?', 'More than 150 world currencies, plus gold, silver, platinum, palladium and BTC, ETH and USDT prices.'], ['Can I convert without internet?', 'Yes — the built-in calculator works offline. Live rates and fresh metal/crypto prices need a connection.'], ['Are the rates financial advice?', 'No. Rates are mid-market reference figures for information only. Always confirm the rate your bank or provider offers before exchanging money.']] },
+  focus: { audience: 'Students revising for exams, professionals doing deep work, and anyone reducing phone distraction — including ADHD brains.', connectivity: 'On-device blocking · No account, no cloud', countries: 'Global', price: 'Free on Google Play',
+    keywords: { primary: 'focus timer app blocker Pomodoro strict mode', secondary: ['block Instagram TikTok YouTube while studying', 'screen time limits per app Android'], longtail: ['how to stop scrolling and stay focused while studying', 'Pomodoro technique app with strict app blocking'] },
+    howto: ['Pick the distracting apps you want blocked (social, video, games and more).', 'Start a session (15–60 minutes or custom up to 8 hours) or set a schedule/limit.', 'Study with a calm blocking screen if you reach for a blocked app — then review goals and streaks.'],
+    faqs: [['Does Study read my screen or messages?', 'No. It uses Android’s AccessibilityService API only to detect which of your selected apps is open, so it can show the blocking screen. It never reads screen content, messages or input.'], ['Do I need an account?', 'No — no accounts and no cloud. Sessions and settings stay on your device.'], ['What is strict mode?', 'Strict mode removes pause/end controls mid-session (with a deliberate emergency exit), so your plan holds when willpower runs out.']] },
+  'bulk-image-compressor': { audience: 'Anyone shrinking phone photos for uploads, email, forms and storage — singly or in batches.', connectivity: '100% offline processing', countries: 'Global', price: 'Free on Google Play',
+    keywords: { primary: 'compress image MB to KB exact target size', secondary: ['photo resizer to 100KB 500KB 1MB', 'batch image compressor offline Android'], longtail: ['how to reduce a photo to 100 KB for an upload form', 'compress JPG PNG WebP to exact KB size offline'] },
+    howto: ['Pick one photo or up to 10 for a batch.', 'Type an exact target size (20 KB–5 MB) — the app tunes quality to land at or below it.', 'Compare before/after sizes, then save or share. Originals stay untouched.'],
+    faqs: [['Are my photos uploaded anywhere?', 'No. Every byte is processed on your phone, 100% offline — no accounts, no servers.'], ['Which formats are supported?', 'JPG, PNG and WebP, with before-and-after file sizes shown side by side.'], ['Can I resize and crop too?', 'Yes — set width/height in pixels with the aspect ratio locked, or crop, rotate and flip before exporting.']] },
+  amazina: { audience: 'Children, parents and teachers who enjoy well-loved Kinyarwanda children’s songs.', connectivity: 'Not yet published', countries: 'Rwanda (planned)', price: 'Not yet published',
+    keywords: { primary: 'amazina agezweho yabana — Kinyarwanda children’s songs', secondary: ['abana indirimbo z’Abana songs for kids Rwanda'], longtail: ['Kinyarwanda nursery songs app for children'] },
+    howto: ['Join the waitlist by email — launch will be announced to subscribers first.', 'When it launches, download Amazina y’Abana from Google Play.', 'Read the privacy policy now: it is already published below.'],
+    faqs: [['When will Amazina y’Abana launch?', 'It is in development and not yet on Google Play. Email us to join the waitlist and we will announce the launch.'], ['Is there a privacy policy already?', 'Yes — the Amazina y’Abana privacy policy is already live and linked below, ahead of launch.'], ['What will the app include?', 'A collection of well-loved Kinyarwanda children’s songs in a simple, child-friendly listening experience. Final features will be confirmed at release.']] },
+};
+// ---- Guides (Stage 5 content platform; one guide per live app, amazina after launch) ----
+const GUIDES = [
+  { slug: 'rwanda-provisional-driving-exam-preparation', app: 'perime', title: 'How to Prepare for Rwanda’s Provisional Driving Licence Exam', desc: 'A practical, step-by-step plan to pass Rwanda’s provisional (theory) driving test: learn the rules, practise timed exams, review mistakes, and follow the official Irembo process.',
+    intro: ['Passing the provisional exam is the first gate on the way to a Rwandan driving licence. The test is computer-based and instant-marked, and it covers the road rules every driver must know before learning to drive on public roads.', 'Preparation works best in cycles: learn a topic, test yourself under time pressure, fix the mistakes, then repeat. That is exactly the loop Perime App is built around.'],
+    steps: ['Study the rules by topic first — signs, markings, right of way, speeds, vehicle rules — instead of memorising random questions.', 'Take full practice exams under time pressure so the format and pace of the real test feel familiar.', 'Review every wrong answer immediately and re-study that topic before the next exam.', 'Track your scores across days; when practice exams are consistently passing with margin, book the official test.'],
+    tips: ['Official route: apply and pay through Irembo, sit the computer-based provisional test, then learn with an accredited driving school before the practical definitive test.', 'Official information lives with the Rwanda National Police Testing & Licensing Department — always confirm current fees, centres and requirements there.', 'Perime is an independent study app, not a government service. It prepares you for the exam; it does not issue licences.'],
+    sources: [['Rwanda National Police — Testing & Licensing', 'https://police.gov.rw/services/testing-and-licencing'], ['Irembo — Rwanda online government services', 'https://irembo.gov.rw']] },
+  { slug: 'listen-to-rwanda-fm-radio-live-on-android', app: 'radio', title: 'How to Listen to Rwanda FM Radio Live on Android', desc: 'Listen to live Rwandan FM online on your phone: open Rwanda Radio, pick a station from Kigali or across Rwanda, press play — plus frequencies for the best-known stations.',
+    intro: ['Rwandan radio streams live over the internet, so you can listen at home, at work, or abroad. The hard part used to be finding a reliable stream for each station; a dedicated radio app keeps every station one tap away.', 'Rwanda Radio bundles a hand-checked directory of Rwandan stations (and a Uganda catalog) in the app, shows real FM frequencies where broadcasters publish them, and streams directly from each broadcaster when you press play.'],
+    steps: ['Open Rwanda Radio and browse stations, or search by name, city, genre or frequency.', 'Press play — the stream connects directly from the broadcaster over mobile data or Wi-Fi.', 'Save your favourites for one-tap access, and use the sleep timer and equalizer for everyday listening.'],
+    tips: ['Well-known Kigali frequencies include Radio Rwanda 100.7/104.7 FM, Kiss FM 102.3, Magic FM 90.7, KT Radio 96.7, Flash FM 89.2 and Isango Star 91.5 — use the in-app search to find them instantly.', 'Streaming audio uses mobile data; on Wi-Fi it costs nothing extra. The station directory itself is bundled, so browsing works offline.', 'Christian stations such as Voice of Hope (106.4), Radio Maria Rwanda (97.3) and Umucyo (102.8) are in the directory too.'],
+    sources: [['Rwanda Radio stations directory (frequencies & cities)', 'https://rwandaradio.com/stations']] },
+  { slug: 'learn-english-from-kinyarwanda-daily-routine', app: 'menya', title: 'Learning English from Kinyarwanda: A Daily Routine That Works', desc: 'Learn English speaking from Kinyarwanda with a staged path, Kinyarwanda explanations, Tombora flashcards and an offline dictionary — a realistic daily routine for beginners.',
+    intro: ['Most language apps teach someone’s first language to English speakers. Rwandan learners need the opposite: English taught through Kinyarwanda — grammar (ikibonezamvugo), vocabulary (amagambo) and sentences (interuro) explained in the language you already think in.', 'Consistency beats intensity. Fifteen focused minutes a day — a lesson, a flashcard round and a few looked-up words — compounds into confident speaking within months.'],
+    steps: ['Follow the staged path: units and lessons unlock in order, from first words to confident conversation.', 'Revise daily with Tombora flashcards until words stick through smart repetition.', 'Look up every new word in the offline dictionary and save the ones you want to keep.', 'Set a daily goal and protect your streak — small wins, every day.'],
+    tips: ['Say each word and sentence out loud: Menya includes native audio for what you learn.', 'Take stage exams seriously — passing unlocks the next level and, at the end of the program, your certificate.', 'Learn in context: greetings, work, travel and everyday conversations first, grammar as you go.'] },
+  { slug: 'find-hymns-by-number-gushimisha-agakiza', app: 'indirimbozimana', title: 'How to Find a Hymn by Number During Worship', desc: 'Leading worship with Gushimisha Imana and Agakiza? Find any hymn by number or title in seconds on your phone, read it comfortably, and keep the service moving.',
+    intro: ['Worship leaders know the moment: the song is chosen, the band is ready, and someone is still flipping through the paper hymn book. A phone hymn book removes that pause.', 'Indirimbo zo mu Gitabo Zose puts Gushimisha Imana and Agakiza on your phone or tablet — search by number or title, then read the words clearly, even at a distance.'],
+    steps: ['Open the app before the service and search the hymn number (or a word from the title).', 'Open the hymn and set the text size comfortable for you and the singers around you.', 'Keep the phone on silent-rotate-free mode and follow the words through the service.'],
+    tips: ['Searching by number is fastest when the leader calls “hymn number …” — type the number before you sing.', 'Make the text bigger before rehearsals so everyone can follow from one screen.', 'For personal devotion at home, the same search works — number, title, or a phrase you remember.'],
+    sources: [['Bibiliya Yera — Indirimbo archive (Gushimisha & Agakiza lists)', 'https://bibiliya.com/songs']] },
+  { slug: 'gta-cheat-codes-safe-use-guide', app: 'cheatcodes', title: 'GTA Cheat Codes: How to Enter Them Safely in Story Mode', desc: 'How GTA cheat codes work on PlayStation, Xbox, PC and phone — enter them in Story Mode only, save first, and know why achievements pause until you reload.',
+    intro: ['Cheat codes are a Grand Theft Auto tradition: a quick button sequence, a typed word, or a phone call inside the game unlocks health, weapons, vehicles and more. They work in Story Mode only — GTA Online blocks them entirely.', 'The app companion to this guide, Cheat Codes for 6 (VI) + All, keeps 327 verified codes across seven released games organized by platform, so you are never hunting through tabs mid-game.'],
+    steps: ['Save your game first, in a separate slot from your main progress.', 'Enter the code during normal Story Mode gameplay: button combo on PlayStation/Xbox, tilde (~) console word on PC, or a 1-999 phone number in the in-game phone.', 'Watch for the “Cheat Activated” confirmation above the minimap; if you get “Cheat Denied”, you are likely on a mission.'],
+    tips: ['Achievements and trophies are temporarily disabled while cheats are active — reload a clean save to turn them back on.', 'Invincibility lasts five minutes per entry, so re-enter it when it wears off; phone cheats do not exist on original PS3/Xbox 360 versions.', 'There is no money cheat in GTA V on any platform, and GTA VI codes are not confirmed yet — the app marks its VI section as predictions until release.'],
+    sources: [['GamesRadar+ — All GTA 5 cheats, codes and phone numbers', 'https://www.gamesradar.com/gta-5-cheats'], ['PC Gamer — GTA 5 cheat codes and phone numbers', 'https://www.pcgamer.com/gta-5-cheats']] },
+  { slug: 'exchange-rates-and-gold-prices-explained', app: 'currency-converter', title: 'Exchange Rates, Gold Prices and the Troy Ounce — Explained Simply', desc: 'What a mid-market exchange rate means, why gold is priced per troy ounce (31.1035 g), and how to read currency, gold and crypto values without getting misled.',
+    intro: ['Every currency converter shows a single “rate”, but that number has a specific meaning: the mid-market rate sits halfway between what banks buy and sell a currency for. It is the fairest reference — and the rate you actually get at a bank, card or kiosk will usually be a little worse, because providers add their margin.', 'Precious metals are quoted the same way worldwide: per troy ounce, which is 31.1035 grams — about 10% heavier than the everyday ounce (28.35 g). Gold priced “per ounce” therefore always means per troy ounce.'],
+    steps: ['Convert with a mid-market reference rate, then expect your provider’s real rate to differ slightly.', 'To value gold, convert the troy-ounce price to your currency, then divide by 31.1035 for a per-gram figure.', 'Check crypto (BTC, ETH, USDT) the same way — stablecoins like USDT are designed to stay close to 1 USD, while BTC/ETH move hourly.'],
+    tips: ['Currency Converter & Rates tracks 150+ currencies plus gold, silver, platinum, palladium and crypto in one place, with an offline calculator when you have no signal.', 'Rates here are information, not financial advice: confirm live prices with your provider before exchanging money or buying metal.', 'Historical charts matter more than a single glance — a rate that looks “high” today may be normal for the month.'],
+    sources: [['GoldPrice.com — Gold Price Converter (troy ounce explained)', 'https://goldprice.com/tools/converter']] },
+  { slug: 'pomodoro-technique-focus-timer-guide', app: 'focus', title: 'The Pomodoro Technique: Focus Sessions That Actually Stick', desc: 'How the Pomodoro technique works — 25-minute focused sessions with breaks — and how strict app blocking helps you finish them without reaching for your phone.',
+    intro: ['The Pomodoro technique is simple: work with full attention for one timed session (classically 25 minutes), then take a short break. Repeat, and take a longer break after several rounds. The timer does the discipline; you do the work.', 'Where people fail is the phone: one notification check becomes twenty minutes of scrolling. Pairing the timer with app blocking — for example with Study: Focus App Blocker Timer — removes the temptation during the session itself.'],
+    steps: ['Choose one task and a session length — 15, 25, 45 or 60 minutes, or a custom length for deep work.', 'Select the apps you will block (social, video, games) and start the session.', 'Work until the timer ends; take your break away from the blocked apps, then repeat.'],
+    tips: ['Strict mode removes pause/end controls mid-session (with a deliberate emergency exit) — use it when willpower alone has failed before.', 'Automate with schedules: class hours, deep-work blocks and phone-free evenings can block on their own, with a live countdown.', 'Watch your streaks, completion rate and average session length in stats — small wins made visible keep the habit alive.'] },
+  { slug: 'compress-photo-to-exact-kb-size', app: 'bulk-image-compressor', title: 'How to Shrink a Photo to an Exact Size (MB → KB) for Uploads', desc: 'Upload form rejected your photo for being too big? Type the exact KB target — 100 KB, 500 KB, 1 MB — and compress on your phone, offline, JPG/PNG/WebP, in single photos or batches.',
+    intro: ['Job applications, school portals, visa forms and email attachments all impose file-size limits, while modern phone cameras produce multi-megabyte photos. Guessing quality settings until a file sneaks under the limit wastes time — and often destroys quality that did not need to be lost.', 'Bulk Image Compressor works the other way: you state the exact target (from 20 KB to 5 MB), and the app tunes quality automatically to land at or below it, showing before-and-after sizes side by side.'],
+    steps: ['Pick one photo, or up to 10 photos for a batch.', 'Type the exact target size in KB (common limits: 100 KB, 200 KB, 500 KB, 1 MB).', 'Compare before/after sizes, adjust if needed, then save or share — originals stay untouched.'],
+    tips: ['Many forms count 1 MB as 1,024 KB; if a limit is strict, aim a little below it.', 'If quality alone cannot reach a very small target, resize dimensions too — the app’s resizer locks aspect ratio and can crop, rotate and flip.', 'Everything happens on your device: no uploads, no accounts, works with no connection at all.'],
+    sources: [['PicsSizer — Image Compressor (target-size method explained)', 'https://www.picssizer.com/image-compressor']] },
+];
 const liveApps = APPS.filter((a) => a.live);
 const floorSum = liveApps.reduce((s, a) => s + a.floor, 0);
 const floorText = (Math.floor(floorSum / 1000) * 1000).toLocaleString('en-US') + '+';
 const playUrl = (a) => 'https://play.google.com/store/apps/details?id=' + a.pkg;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ico = (id) => '<svg class="ico" aria-hidden="true"><use href="#' + id + '"></use></svg>';
+function webpDims(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b.length < 30) return { w: 480, h: 270 };
+    if (b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i < b.length - 9) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const mk = b[i + 1];
+        if (mk === 0xc0 || mk === 0xc1 || mk === 0xc2) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+      return { w: 480, h: 270 };
+    }
+    const tag = b.toString('ascii', 12, 16);
+    if (tag === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    if (tag === 'VP8L') return { w: 1 + (((b[22] & 0x3f) << 8) | b[21]), h: 1 + (((b[24] & 0x0f) << 10) | (b[23] << 2) | ((b[22] & 0xc0) >> 6)) };
+    if (tag === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  } catch (e) {}
+  return { w: 480, h: 270 };
+}
 function shotsFor(slug) {
   const dir = path.join(ROOT, 'assets', 'apps', slug);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => /^shot-\d+\.webp$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+  return fs.readdirSync(dir).filter((f) => /^shot-\d+\.(webp|png|jpg)$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
 }
 function sprite() {
   let block = '<svg class="sprite" aria-hidden="true" style="display:none"></svg>';
@@ -99,14 +203,14 @@ function sprite() {
   return out;
 }
 const SPRITE = sprite();
-function head(prefix, title, desc, canonical, ld, ogImage) {
+function head(prefix, title, desc, canonical, ld, ogImage, ogType) {
   const ogImg = ogImage || (BASE + '/assets/images/og-image.svg');
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     + '<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n'
     + '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n'
     + '<link rel="canonical" href="' + BASE + canonical + '">\n<meta name="theme-color" content="#0b1020">\n'
     + '<link rel="icon" type="image/svg+xml" href="' + prefix + 'assets/images/favicon.svg">\n'
-    + '<meta property="og:type" content="website">\n<meta property="og:site_name" content="KivuStack Ltd">\n'
+    + '<meta property="og:type" content="' + (ogType || 'website') + '">\n<meta property="og:site_name" content="KivuStack Ltd">\n<meta property="og:locale" content="en_RW">\n'
     + '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n'
     + '<meta property="og:url" content="' + BASE + canonical + '">\n<meta property="og:image" content="' + ogImg + '">\n'
     + '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + esc(title) + '">\n<meta name="twitter:description" content="' + esc(desc) + '">\n<meta name="twitter:image" content="' + ogImg + '">\n'
@@ -129,7 +233,7 @@ function header(prefix, active) {
     + item('index.html', 'Home', 'home')
     + '<div class="nav-item has-drop" id="appsDropItem"><button type="button" class="nav-drop-btn' + (active === 'apps' ? ' active' : '') + '" id="appsDropBtn" aria-haspopup="true" aria-expanded="false">Apps ' + chev + '</button>'
     + '<div class="drop-menu" id="appsDropMenu" role="menu" aria-label="All apps">' + dropItems + '<a class="drop-all" href="' + prefix + 'apps/" role="menuitem">View all apps ' + ico('i-arrow-right') + '</a></div></div>'
-    + item('about/', 'About', 'about') + item('contact/', 'Contact', 'contact') + item('privacy/', 'Privacy', 'privacy')
+    + item('guides/', 'Guides', 'guides') + item('about/', 'About', 'about') + item('contact/', 'Contact', 'contact') + item('privacy/', 'Privacy', 'privacy')
     + '</nav>'
     + '<div class="head-actions">'
     + '<a class="head-icon" href="' + COMPANY.github + '" target="_blank" rel="noopener" aria-label="KivuStack on GitHub">' + ico('i-github') + '</a>'
@@ -144,7 +248,7 @@ function footer(prefix) {
     + '<div class="foot-brand"><a class="brand brand-dark" href="' + prefix + 'index.html"><img src="' + prefix + 'assets/images/kivustack-logo-dark.svg" alt="KivuStack Ltd" width="148" height="36"></a>'
     + '<p>KivuStack Ltd builds useful, reliable and accessible software — mobile apps, web platforms and digital products made in Rwanda, for everyday use everywhere.</p>'
     + '<p class="foot-legal">KivuStack Ltd<br>Legal Entity: ' + COMPANY.legal + '<br>' + COMPANY.address + '</p></div>'
-    + '<nav class="foot-col" aria-label="Explore"><h4>Explore</h4><ul><li><a href="' + prefix + 'index.html">Home</a></li><li><a href="' + prefix + 'apps/">All apps</a></li><li><a href="' + prefix + 'about/">About KivuStack</a></li><li><a href="' + prefix + 'contact/">Contact</a></li><li><a href="' + prefix + 'privacy/">Privacy policies</a></li></ul></nav>'
+    + '<nav class="foot-col" aria-label="Explore"><h4>Explore</h4><ul><li><a href="' + prefix + 'index.html">Home</a></li><li><a href="' + prefix + 'apps/">All apps</a></li><li><a href="' + prefix + 'about/">About KivuStack</a></li><li><a href="' + prefix + 'contact/">Contact</a></li><li><a href="' + prefix + 'guides/">Guides</a></li><li><a href="' + prefix + 'privacy/">Privacy policies</a></li></ul></nav>'
     + '<nav class="foot-col" aria-label="Featured apps"><h4>Featured apps</h4><ul>' + appLinks + '</ul></nav>'
     + '<div class="foot-col"><h4>Contact</h4><ul class="foot-contact">'
     + '<li>' + ico('i-mail') + '<a href="mailto:' + COMPANY.email + '">' + COMPANY.email + '</a></li>'
@@ -158,7 +262,7 @@ function footer(prefix) {
 }
 function playBtn(a) {
   if (!a.live) return '<span class="btn btn-ghost btn-disabled" aria-disabled="true">Coming soon on Google Play</span>';
-  return '<a class="play-btn" href="' + playUrl(a) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17c0 .8.9 1.3 1.6.9l12.8-8.5c.6-.4.6-1.4 0-1.8L5.6 2.6C4.9 2.2 4 2.7 4 3.5z" fill="currentColor"/></svg><span><small>Get it on</small><strong>Google Play</strong></span></a>';
+  return '<a class="play-btn" data-track="google_play_click" data-app="' + a.slug + '" href="' + playUrl(a) + '" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17c0 .8.9 1.3 1.6.9l12.8-8.5c.6-.4.6-1.4 0-1.8L5.6 2.6C4.9 2.2 4 2.7 4 3.5z" fill="currentColor"/></svg><span><small>Get it on</small><strong>Google Play</strong></span></a>';
 }
 function metaLine(a) {
   const bits = [];
@@ -233,14 +337,18 @@ function appsPage() {
     + '<p class="note-line rv">All store information on this site — titles, downloads, ratings and update dates — is taken from the live Google Play listings. <a href="' + COMPANY.playDev + '" target="_blank" rel="noopener">Visit our Google Play developer page ' + ico('i-external') + '</a></p>'
     + '</div></section>' + footer(p);
 }
+const GUIDES_BY_APP = {};
+GUIDES.forEach((g) => { GUIDES_BY_APP[g.app] = g; });
 function appPage(a) {
   const p = '../../';
+  const seo = SEO[a.slug] || {};
   const shots = shotsFor(a.slug);
   const shotUrls = shots.map((f) => BASE + '/assets/apps/' + a.slug + '/' + f);
   const publisherOrg = { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', sameAs: [COMPANY.playDev, COMPANY.github, COMPANY.linkedin] };
   const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, alternateName: a.short !== a.name ? a.short : undefined, description: a.tagline, applicationCategory: a.live ? a.cat : 'MobileApplication', operatingSystem: 'Android', inLanguage: 'en', offers: a.live ? { '@type': 'Offer', price: '0', priceCurrency: 'USD' } : undefined, installUrl: a.live ? playUrl(a) : undefined, screenshot: shotUrls.length ? shotUrls : undefined, publisher: publisherOrg, author: publisherOrg };
   if (a.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: a.rating, ratingCount: String(a.reviews) };
   const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Apps', item: BASE + '/apps/' }, { '@type': 'ListItem', position: 3, name: a.short, item: BASE + '/products/' + a.slug + '/' }] };
+  const faqLd = (seo.faqs && seo.faqs.length) ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: seo.faqs.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) } : null;
   const facts = [];
   const addF = (k, v) => { if (v) facts.push('<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'); };
   addF('Package ID', '<code>' + a.pkg + '</code>');
@@ -249,13 +357,19 @@ function appPage(a) {
   addF('Rating', a.rating ? esc(a.rating) + ' ★ · ' + a.reviews + ' reviews' : 'Not yet rated');
   addF('Content rating', a.content ? esc(a.content) : '—');
   addF('Updated', a.updated ? esc(a.updated) : 'In development');
+  const LANG = { perime: 'Kinyarwanda-first content', radio: 'English interface · Kinyarwanda & English broadcasts', menya: 'Kinyarwanda explanations · English learning content', indirimbozimana: 'Kinyarwanda hymns', cheatcodes: 'English', 'currency-converter': 'English', focus: 'English', 'bulk-image-compressor': 'English', amazina: 'Kinyarwanda (planned)' };
+  addF('Best for', seo.audience ? esc(seo.audience) : undefined);
+  addF('Languages', LANG[a.slug]);
+  addF('Available for', seo.countries ? esc(seo.countries) : undefined);
+  addF('Connectivity', seo.connectivity ? esc(seo.connectivity) : undefined);
+  addF('Price', seo.price ? esc(seo.price) : undefined);
   addF('Support email', '<a href="mailto:' + a.support + '">' + a.support + '</a>');
   addF('Privacy policy', '<a href="' + a.privacy + '" target="_blank" rel="noopener">Open policy ' + ico('i-external') + '</a>' + (a.privacyTerms ? '<br><a href="' + a.privacyTerms + '" target="_blank" rel="noopener">Terms of Service</a>' : ''));
   const related = liveApps.filter((x) => x.slug !== a.slug).slice(0, 3);
   const gallery = shots.length ? '<section class="section alt"><div class="wrap"><div class="sec-head rv"><p class="kicker">Screenshots</p><h2>Inside the app</h2></div>'
     + '<div class="shots-head"><span class="shots-count">' + shots.length + ' screenshots from Google Play</span><span class="shots-nav"><button type="button" class="icon-btn" data-gallery-prev aria-label="Previous screenshots">' + ico('i-arrow-left') + '</button><button type="button" class="icon-btn" data-gallery-next aria-label="Next screenshots">' + ico('i-arrow-right') + '</button></span></div>'
-    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' app screenshot ' + (i + 1) + ' of ' + shots.length + ' from Google Play" loading="lazy" width="480" height="270">').join('') + '</div></div></section>' : '';
-  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', [ld, crumbsLd], BASE + '/assets/apps/' + a.slug + '/icon.webp')
+    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => { const d = webpDims(path.join(ROOT, 'assets', 'apps', a.slug, f)); return '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' app screenshot ' + (i + 1) + ' of ' + shots.length + ' from Google Play" loading="lazy" width="' + d.w + '" height="' + d.h + '">'; }).join('') + '</div></div></section>' : '';
+  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', [ld, crumbsLd, faqLd].filter(Boolean), BASE + '/assets/apps/' + a.slug + '/icon.webp')
     + header(p, 'apps')
     + '<section class="page-hero"><div class="wrap">' + crumbs(p, a.short)
     + '<div class="app-hero"><img class="app-hero-icon rv" src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="' + esc(a.name) + ' icon" width="112" height="112">'
@@ -269,6 +383,10 @@ function appPage(a) {
     + a.desc.map((d) => '<p class="body-copy rv">' + esc(d) + '</p>').join('')
     + '<h2 class="sub-h rv">' + (a.live ? 'Key features' : 'What is coming') + '</h2><ul class="check-list">'
     + a.features.map((f) => '<li class="rv">' + ico('i-check') + '<span>' + esc(f) + '</span></li>').join('') + '</ul>'
+    + (seo.audience ? '<h2 class="sub-h rv">Who it’s for</h2><p class="body-copy rv">' + esc(seo.audience) + '</p>' : '')
+    + (seo.howto ? '<h2 class="sub-h rv">How to use it</h2><ol class="steps-list">' + seo.howto.map((s) => '<li class="rv"><span>' + esc(s) + '</span></li>').join('') + '</ol>' : '')
+    + (GUIDES_BY_APP[a.slug] ? '<div class="panel guide-panel rv"><h3>Guide: ' + esc(GUIDES_BY_APP[a.slug].title) + '</h3><p>' + esc(GUIDES_BY_APP[a.slug].desc) + '</p><p class="btn-row"><a class="btn btn-ghost" href="' + p + 'guides/' + GUIDES_BY_APP[a.slug].slug + '/">Read the guide ' + ico('i-arrow-right') + '</a></p></div>' : '')
+    + (seo.faqs ? '<h2 class="sub-h rv">Frequently asked questions</h2><div class="faq-list">' + seo.faqs.map((f) => '<details class="faq rv"><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join('') + '</div>' : '')
     + '<div class="panel rv"><h3>Data & privacy</h3><p>' + esc(a.safety) + '</p><p class="btn-row"><a class="btn btn-ghost" href="' + a.privacy + '" target="_blank" rel="noopener">Read the privacy policy ' + ico('i-external') + '</a>' + (a.privacyTerms ? '<a class="btn btn-ghost" href="' + a.privacyTerms + '" target="_blank" rel="noopener">Terms of Service ' + ico('i-external') + '</a>' : '') + '</p></div>'
     + '</div><aside class="side-col"><div class="panel facts rv"><h3>App facts</h3><dl class="facts-list">' + facts.join('') + '</dl></div>'
     + '<div class="panel rv"><h3>Support</h3><p>Questions about ' + esc(a.short) + '?</p><p><a href="mailto:' + a.support + '">' + a.support + '</a></p><p class="small-note">General company contact: <a href="mailto:' + COMPANY.email + '">' + COMPANY.email + '</a></p></div>'
@@ -326,6 +444,38 @@ function privacyPage() {
     + '<section class="section"><div class="wrap"><div class="link-rows">' + rows + '</div>'
     + '<div class="panel rv"><h3>Company privacy contact</h3><p>KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ') — <a href="mailto:' + COMPANY.email + '">' + COMPANY.email + '</a> · <a href="mailto:' + COMPANY.support + '">' + COMPANY.support + '</a> · ' + COMPANY.address + '.</p><p class="small-note">Perime App’s policy is served at the root of our policy host; Focus’s policy is served by its own dedicated page. All other apps are served on the same policy host, one path per app.</p></div>'
     + '</div></section>' + footer(p);
+}
+function guideCard(g, prefix) {
+  const a = APPS.find((x) => x.slug === g.app);
+  return '<article class="app-card guide-card rv"><div class="app-card-top"><img src="' + prefix + 'assets/apps/' + g.app + '/icon.webp" alt="" width="56" height="56" loading="lazy"><span class="chip">' + esc(a ? a.short : '') + '</span></div><h3><a href="' + prefix + 'guides/' + g.slug + '/">' + esc(g.title) + '</a></h3><p class="card-tag">' + esc(g.desc) + '</p><p class="card-link"><a href="' + prefix + 'guides/' + g.slug + '/">Read guide ' + ico('i-arrow-right') + '</a></p></article>';
+}
+function guidesPage() {
+  const p = '../';
+  return head(p, 'Guides — KivuStack Ltd', 'Practical guides from KivuStack Ltd: prepare for Rwanda’s provisional driving exam, listen to FM radio live on Android, learn English from Kinyarwanda, find hymns by number, and more.', '/guides/')
+    + header(p, 'guides')
+    + '<section class="page-hero"><div class="wrap">' + crumbs(p, 'Guides') + '<p class="eyebrow">KivuStack Guides</p><h1>Practical guides, written from the apps.</h1><p class="lead">Step-by-step help for the things our apps are built for — honest, useful, and linked to the app that does the job.</p></div></section>'
+    + '<section class="section"><div class="wrap"><div class="cards">' + GUIDES.map((g) => guideCard(g, p)).join('') + '</div></div></section>' + footer(p);
+}
+function guidePage(g) {
+  const p = '../../';
+  const a = APPS.find((x) => x.slug === g.app);
+  const author = { '@type': 'Person', name: 'Herve NDATIMANA', jobTitle: 'Chief Executive Officer & Software Developer', worksFor: { '@type': 'Organization', name: 'KivuStack Ltd' } };
+  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title, description: g.desc, inLanguage: 'en', datePublished: '2026-12-09', dateModified: '2026-12-09', author: author, publisher: { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, logo: { '@type': 'ImageObject', url: BASE + '/assets/images/kivustack-icon.svg' } }, mainEntityOfPage: BASE + '/guides/' + g.slug + '/', about: a ? { '@type': 'SoftwareApplication', name: a.name } : undefined };
+  const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Guides', item: BASE + '/guides/' }, { '@type': 'ListItem', position: 3, name: g.title, item: BASE + '/guides/' + g.slug + '/' }] };
+  const related = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
+  return head(p, g.title + ' — KivuStack Guides', g.desc, '/guides/' + g.slug + '/', [ld, crumbsLd], a ? BASE + '/assets/apps/' + a.slug + '/icon.webp' : undefined, 'article')
+    + header(p, 'guides')
+    + '<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="' + p + 'index.html">Home</a> <span aria-hidden="true">/</span> <a href="' + p + 'guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">' + esc(a ? a.short : '') + '</span></p>'
+    + '<p class="eyebrow">KivuStack Guide</p><h1>' + esc(g.title) + '</h1><p class="lead">' + esc(g.desc) + '</p><p class="guide-meta">Updated December 9, 2026 · By Herve NDATIMANA, CEO & Software Developer, KivuStack Ltd</p></div></section>'
+    + '<section class="section"><div class="wrap article-wrap"><article class="article">'
+    + g.intro.map((t) => '<p class="body-copy rv">' + esc(t) + '</p>').join('')
+    + '<h2 class="sub-h rv">Step by step</h2><ol class="steps-list">' + g.steps.map((s) => '<li class="rv"><span>' + esc(s) + '</span></li>').join('') + '</ol>'
+    + (g.tips ? '<h2 class="sub-h rv">Good to know</h2><ul class="check-list">' + g.tips.map((t) => '<li class="rv">' + ico('i-check') + '<span>' + esc(t) + '</span></li>').join('') + '</ul>' : '')
+    + (g.sources ? '<div class="panel rv"><h3>Sources & further reading</h3><ul class="source-list">' + g.sources.map((s) => '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + ' ' + ico('i-external') + '</a></li>').join('') + '</ul></div>' : '')
+    + (a ? '<div class="panel app-cta rv"><img src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="' + esc(a.name) + ' icon" width="64" height="64"><div><h3>' + esc(a.short) + ' — get the app</h3><p>' + esc(a.tagline) + '</p><p class="btn-row">' + playBtn(a) + '<a class="btn btn-ghost" href="' + p + 'products/' + a.slug + '/">View app page ' + ico('i-arrow-right') + '</a></p></div></div>' : '')
+    + '</article></div></section>'
+    + '<section class="section alt"><div class="wrap"><div class="sec-head rv"><p class="kicker">Keep reading</p><h2>More KivuStack guides</h2></div><div class="cards">' + related.map((x) => guideCard(x, p)).join('') + '</div></div></section>'
+    + footer(p);
 }
 function notFoundPage() {
   const p = '';
@@ -560,6 +710,25 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .center-col{text-align:center;max-width:680px;margin-left:auto;margin-right:auto}
 .center-col .btn-row{justify-content:center}
 .notfound{padding:96px 0}
+.guide-meta{color:#8fa6c8;font-size:14px;margin-top:14px}
+.article-wrap{max-width:840px}
+.article .body-copy{font-size:17.5px}
+.steps-list{margin:0 0 8px;padding:0 0 0 26px}
+.steps-list li{font-size:16.5px;padding:7px 0 7px 6px}
+.steps-list li::marker{color:var(--accent);font-weight:600}
+.faq-list{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
+.faq{background:#fff;border:1px solid var(--border);border-radius:8px;padding:0 18px}
+.faq summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:16.5px;padding:14px 0;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq p{margin:0 0 14px;font-size:15.5px}
+.source-list{margin:0;padding-left:18px}
+.source-list li{margin:6px 0}
+.guide-panel{background:var(--accent-soft);border-color:#bfdbfe}
+.app-cta{display:flex;gap:20px;align-items:flex-start}
+.app-cta img{width:64px;height:64px;border-radius:14px;flex:none;box-shadow:var(--shadow-sm)}
+.app-cta h3{margin-bottom:4px}
+.guide-card .card-tag{min-height:96px}
+@media(max-width:640px){.app-cta{flex-direction:column}}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.build-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.hero-apps{max-width:520px}.feat-grid{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
 @media (max-width:720px){.main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px 18px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 60px);overflow:auto}.main-nav.open{display:flex}.main-nav a,.nav-drop-btn{padding:11px 4px;width:100%;justify-content:space-between;text-align:left}.nav-toggle{display:block}.head-in{position:relative}.nav-item.has-drop{position:static}.drop-menu{position:static;transform:none;width:auto;max-height:none;box-shadow:none;border:none;border-top:1px solid #eef2f7;border-radius:0;padding:4px 0 4px 12px;display:none;opacity:1;visibility:visible}.has-drop.open .drop-menu{display:block}.drop-all{border-top:none}.head-actions{margin-left:0}.head-actions .head-icon{display:none}.btn-head{padding:8px 12px;font-size:13.5px}.cards{grid-template-columns:1fr}.build-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.hero-apps{grid-template-columns:repeat(4,1fr)}.foot-grid{grid-template-columns:1fr}.section{padding:52px 0}.facts-list>div{grid-template-columns:1fr;gap:2px}.link-row-main{min-width:0}}
 @media (max-width:480px){.hero-apps{grid-template-columns:repeat(2,1fr)}.app-hero-icon{width:88px;height:88px;border-radius:20px}}
@@ -567,6 +736,19 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 `;
 const JS = `(function(){
 "use strict";
+var GA_ID="";
+try{var qs=new URLSearchParams(window.location.search);var utm={};["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){if(qs.get(k))utm[k]=qs.get(k);});if(Object.keys(utm).length){try{sessionStorage.setItem("ks_utm",JSON.stringify(utm));}catch(e){}}}catch(e){}
+if(GA_ID&&/^G-[A-Z0-9]+$/.test(GA_ID)){
+  var gs=document.createElement("script");gs.async=true;gs.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(gs);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};window.gtag("js",new Date());window.gtag("config",GA_ID);
+}
+function ksTrack(name,params){try{if(window.gtag&&GA_ID){window.gtag("event",name,params||{});}}catch(e){}}
+document.addEventListener("click",function(e){
+  var t=(e.target.closest&&e.target.closest("[data-track]"))||null;
+  if(t){ksTrack(t.getAttribute("data-track"),{app:t.getAttribute("data-app")||undefined,link_url:t.href||undefined});}
+  var pb=(e.target.closest&&e.target.closest("a.play-btn"))||null;
+  if(pb){try{var u=JSON.parse(sessionStorage.getItem("ks_utm")||"{}");var url=new URL(pb.href);Object.keys(u).forEach(function(k){url.searchParams.set(k,u[k]);});pb.href=url.toString();}catch(err){}}
+});
 var head=document.getElementById("siteHead");
 var bar=document.getElementById("progressBar");
 function onScroll(){
@@ -639,11 +821,14 @@ function main() {
   writeFile('index.html', homePage());
   writeFile('apps/index.html', appsPage());
   for (const a of APPS) writeFile('products/' + a.slug + '/index.html', appPage(a));
+  writeFile('guides/index.html', guidesPage());
+  for (const g of GUIDES) writeFile('guides/' + g.slug + '/index.html', guidePage(g));
   writeFile('about/index.html', aboutPage());
   writeFile('contact/index.html', contactPage());
   writeFile('privacy/index.html', privacyPage());
   writeFile('404.html', notFoundPage());
-  const urls = [[BASE + '/', '1.0'], [BASE + '/apps/', '0.9']].concat(APPS.map((a) => [BASE + '/products/' + a.slug + '/', '0.8'])).concat([[BASE + '/about/', '0.7'], [BASE + '/contact/', '0.7'], [BASE + '/privacy/', '0.6']]);
+  const urls = [[BASE + '/', '1.0'], [BASE + '/apps/', '0.9']].concat(APPS.map((a) => [BASE + '/products/' + a.slug + '/', '0.8'])).concat([[BASE + '/guides/', '0.8']]).concat(GUIDES.map((g) => [BASE + '/guides/' + g.slug + '/', '0.7'])).concat([[BASE + '/about/', '0.7'], [BASE + '/contact/', '0.7'], [BASE + '/privacy/', '0.6']]);
+  writeFile('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n');
   const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '  <url><loc>' + u[0] + '</loc><lastmod>' + TODAY + '</lastmod><priority>' + u[1] + '</priority></url>').join('\n') + '\n</urlset>\n';
   writeFile('sitemap.xml', sm);
 }

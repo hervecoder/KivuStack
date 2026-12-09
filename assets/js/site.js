@@ -1,5 +1,18 @@
 (function(){
 "use strict";
+var GA_ID="";
+try{var qs=new URLSearchParams(window.location.search);var utm={};["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){if(qs.get(k))utm[k]=qs.get(k);});if(Object.keys(utm).length){try{sessionStorage.setItem("ks_utm",JSON.stringify(utm));}catch(e){}}}catch(e){}
+if(GA_ID&&/^G-[A-Z0-9]+$/.test(GA_ID)){
+  var gs=document.createElement("script");gs.async=true;gs.src="https://www.googletagmanager.com/gtag/js?id="+GA_ID;document.head.appendChild(gs);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};window.gtag("js",new Date());window.gtag("config",GA_ID);
+}
+function ksTrack(name,params){try{if(window.gtag&&GA_ID){window.gtag("event",name,params||{});}}catch(e){}}
+document.addEventListener("click",function(e){
+  var t=(e.target.closest&&e.target.closest("[data-track]"))||null;
+  if(t){ksTrack(t.getAttribute("data-track"),{app:t.getAttribute("data-app")||undefined,link_url:t.href||undefined});}
+  var pb=(e.target.closest&&e.target.closest("a.play-btn"))||null;
+  if(pb){try{var u=JSON.parse(sessionStorage.getItem("ks_utm")||"{}");var url=new URL(pb.href);Object.keys(u).forEach(function(k){url.searchParams.set(k,u[k]);});pb.href=url.toString();}catch(err){}}
+});
 var head=document.getElementById("siteHead");
 var bar=document.getElementById("progressBar");
 function onScroll(){
