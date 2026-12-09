@@ -99,37 +99,47 @@ function sprite() {
   return out;
 }
 const SPRITE = sprite();
-function head(prefix, title, desc, canonical, ld) {
+function head(prefix, title, desc, canonical, ld, ogImage) {
+  const ogImg = ogImage || (BASE + '/assets/images/og-image.svg');
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
     + '<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n'
+    + '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">\n'
     + '<link rel="canonical" href="' + BASE + canonical + '">\n<meta name="theme-color" content="#0b1020">\n'
     + '<link rel="icon" type="image/svg+xml" href="' + prefix + 'assets/images/favicon.svg">\n'
     + '<meta property="og:type" content="website">\n<meta property="og:site_name" content="KivuStack Ltd">\n'
     + '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n'
-    + '<meta property="og:url" content="' + BASE + canonical + '">\n<meta property="og:image" content="' + BASE + '/assets/images/og-image.svg">\n'
-    + '<meta name="twitter:card" content="summary_large_image">\n'
+    + '<meta property="og:url" content="' + BASE + canonical + '">\n<meta property="og:image" content="' + ogImg + '">\n'
+    + '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + esc(title) + '">\n<meta name="twitter:description" content="' + esc(desc) + '">\n<meta name="twitter:image" content="' + ogImg + '">\n'
     + '<link rel="preload" href="' + prefix + 'assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
     + '<script>document.documentElement.classList.add("js")</script>\n'
     + '<link rel="stylesheet" href="' + prefix + 'assets/css/site.css">\n'
-    + (ld ? '<script type="application/ld+json">' + JSON.stringify(ld) + '</script>\n' : '')
+    + (ld ? (Array.isArray(ld) ? ld : [ld]).map(function (x) { return '<script type="application/ld+json">' + JSON.stringify(x) + '</script>\n'; }).join('') : '')
     + '</head>\n<body>\n' + SPRITE + '\n'
     + '<a class="skip-link" href="#main">Skip to content</a>\n'
     + '<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>\n';
 }
 function header(prefix, active) {
   const item = (href, label, key) => '<a href="' + prefix + href + '"' + (active === key ? ' class="active" aria-current="page"' : '') + '>' + label + '</a>';
+  const dropItems = APPS.map((a) => '<a class="drop-item" href="' + prefix + 'products/' + a.slug + '/" role="menuitem"><img src="' + prefix + 'assets/apps/' + a.slug + '/icon.webp" alt="" width="34" height="34" loading="lazy"><span><strong>' + esc(a.short) + '</strong><small>' + esc(a.live ? a.cat : 'Coming soon') + '</small></span></a>').join('');
+  const chev = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return '<header class="site-head" id="siteHead"><div class="wrap head-in">'
     + '<a class="brand" href="' + prefix + 'index.html" aria-label="KivuStack Ltd home"><img src="' + prefix + 'assets/images/kivustack-logo.svg" alt="KivuStack Ltd" width="148" height="36"></a>'
     + '<button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span><span></span></button>'
     + '<nav class="main-nav" id="mainNav" aria-label="Primary">'
-    + item('index.html', 'Home', 'home') + item('apps/', 'Apps', 'apps') + item('about/', 'About', 'about') + item('contact/', 'Contact', 'contact') + item('privacy/', 'Privacy', 'privacy')
-    + '<span class="nav-sep" aria-hidden="true"></span>'
-    + '<a href="' + COMPANY.github + '" target="_blank" rel="noopener" aria-label="KivuStack on GitHub">' + ico('i-github') + '<span>GitHub</span></a>'
-    + '<a href="' + COMPANY.linkedin + '" target="_blank" rel="noopener" aria-label="KivuStack Ltd on LinkedIn">' + ico('i-linkedin') + '<span>LinkedIn</span></a>'
-    + '</nav></div></header>\n<main id="main">\n';
+    + item('index.html', 'Home', 'home')
+    + '<div class="nav-item has-drop" id="appsDropItem"><button type="button" class="nav-drop-btn' + (active === 'apps' ? ' active' : '') + '" id="appsDropBtn" aria-haspopup="true" aria-expanded="false">Apps ' + chev + '</button>'
+    + '<div class="drop-menu" id="appsDropMenu" role="menu" aria-label="All apps">' + dropItems + '<a class="drop-all" href="' + prefix + 'apps/" role="menuitem">View all apps ' + ico('i-arrow-right') + '</a></div></div>'
+    + item('about/', 'About', 'about') + item('contact/', 'Contact', 'contact') + item('privacy/', 'Privacy', 'privacy')
+    + '</nav>'
+    + '<div class="head-actions">'
+    + '<a class="head-icon" href="' + COMPANY.github + '" target="_blank" rel="noopener" aria-label="KivuStack on GitHub">' + ico('i-github') + '</a>'
+    + '<a class="head-icon" href="' + COMPANY.linkedin + '" target="_blank" rel="noopener" aria-label="KivuStack Ltd on LinkedIn">' + ico('i-linkedin') + '</a>'
+    + '<a class="btn btn-primary btn-head" href="' + COMPANY.playDev + '" target="_blank" rel="noopener">Google Play ' + ico('i-external') + '</a>'
+    + '</div>'
+    + '</div></header>\n<main id="main">\n';
 }
 function footer(prefix) {
-  const appLinks = liveApps.slice(0, 6).map((a) => '<li><a href="' + prefix + 'products/' + a.slug + '/">' + esc(a.short) + '</a></li>').join('');
+  const appLinks = liveApps.map((a) => '<li><a href="' + prefix + 'products/' + a.slug + '/">' + esc(a.short) + '</a></li>').join('');
   return '</main>\n<footer class="site-foot"><div class="wrap foot-grid">'
     + '<div class="foot-brand"><a class="brand brand-dark" href="' + prefix + 'index.html"><img src="' + prefix + 'assets/images/kivustack-logo-dark.svg" alt="KivuStack Ltd" width="148" height="36"></a>'
     + '<p>KivuStack Ltd builds useful, reliable and accessible software — mobile apps, web platforms and digital products made in Rwanda, for everyday use everywhere.</p>'
@@ -173,7 +183,7 @@ function homePage() {
   const tiles = liveApps.map((a) => '<a class="hero-app rv" href="' + p + 'products/' + a.slug + '/"><img src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="" width="72" height="72" loading="lazy"><span>' + esc(a.short) + '</span></a>').join('');
   const feat = APPS.find((a) => a.slug === 'perime');
   const featShots = shotsFor('perime').slice(0, 3).map((f, i) => '<img src="' + p + 'assets/apps/perime/' + f + '" alt="Perime App screenshot ' + (i + 1) + '" loading="lazy" width="300" height="169">').join('');
-  const ld = { '@context': 'https://schema.org', '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', email: COMPANY.email, telephone: '+250788762976', address: { '@type': 'PostalAddress', streetAddress: 'Kimonyi, Musezero, Kivumu', addressLocality: 'Musanze', addressCountry: 'RW' }, sameAs: [COMPANY.github, COMPANY.linkedin, COMPANY.playDev] };
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', email: COMPANY.email, telephone: '+250788762976', address: { '@type': 'PostalAddress', streetAddress: 'Kimonyi, Musezero, Kivumu', addressLocality: 'Musanze', addressCountry: 'RW' }, sameAs: [COMPANY.github, COMPANY.linkedin, COMPANY.playDev] }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KivuStack Ltd', url: BASE + '/', inLanguage: 'en', publisher: { '@type': 'Organization', name: 'KivuStack Ltd' } }];
   return head(p, 'KivuStack Ltd — Software & Digital Products', 'KivuStack Ltd builds useful, reliable and accessible Android apps and digital products from Rwanda — Perime, Rwanda Radio, Menya Icyongereza, Indirimbo, Currency Converter, Focus and more. Now on Google Play.', '/', ld)
     + header(p, 'home')
     + '<section class="hero"><div class="ribbon" aria-hidden="true"></div><div class="wrap hero-grid">'
@@ -226,8 +236,11 @@ function appsPage() {
 function appPage(a) {
   const p = '../../';
   const shots = shotsFor(a.slug);
-  const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, applicationCategory: a.live ? a.cat : 'MobileApplication', operatingSystem: 'Android', offers: a.live ? { '@type': 'Offer', price: '0', priceCurrency: 'USD' } : undefined, installUrl: a.live ? playUrl(a) : undefined, author: { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal } };
+  const shotUrls = shots.map((f) => BASE + '/assets/apps/' + a.slug + '/' + f);
+  const publisherOrg = { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', sameAs: [COMPANY.playDev, COMPANY.github, COMPANY.linkedin] };
+  const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, alternateName: a.short !== a.name ? a.short : undefined, description: a.tagline, applicationCategory: a.live ? a.cat : 'MobileApplication', operatingSystem: 'Android', inLanguage: 'en', offers: a.live ? { '@type': 'Offer', price: '0', priceCurrency: 'USD' } : undefined, installUrl: a.live ? playUrl(a) : undefined, screenshot: shotUrls.length ? shotUrls : undefined, publisher: publisherOrg, author: publisherOrg };
   if (a.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: a.rating, ratingCount: String(a.reviews) };
+  const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Apps', item: BASE + '/apps/' }, { '@type': 'ListItem', position: 3, name: a.short, item: BASE + '/products/' + a.slug + '/' }] };
   const facts = [];
   const addF = (k, v) => { if (v) facts.push('<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'); };
   addF('Package ID', '<code>' + a.pkg + '</code>');
@@ -241,8 +254,8 @@ function appPage(a) {
   const related = liveApps.filter((x) => x.slug !== a.slug).slice(0, 3);
   const gallery = shots.length ? '<section class="section alt"><div class="wrap"><div class="sec-head rv"><p class="kicker">Screenshots</p><h2>Inside the app</h2></div>'
     + '<div class="shots-head"><span class="shots-count">' + shots.length + ' screenshots from Google Play</span><span class="shots-nav"><button type="button" class="icon-btn" data-gallery-prev aria-label="Previous screenshots">' + ico('i-arrow-left') + '</button><button type="button" class="icon-btn" data-gallery-next aria-label="Next screenshots">' + ico('i-arrow-right') + '</button></span></div>'
-    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' screenshot ' + (i + 1) + '" loading="lazy" width="480" height="270">').join('') + '</div></div></section>' : '';
-  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', ld)
+    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' app screenshot ' + (i + 1) + ' of ' + shots.length + ' from Google Play" loading="lazy" width="480" height="270">').join('') + '</div></div></section>' : '';
+  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', [ld, crumbsLd], BASE + '/assets/apps/' + a.slug + '/icon.webp')
     + header(p, 'apps')
     + '<section class="page-hero"><div class="wrap">' + crumbs(p, a.short)
     + '<div class="app-hero"><img class="app-hero-icon rv" src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="' + esc(a.name) + ' icon" width="112" height="112">'
@@ -347,17 +360,39 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease-glide),transform .7s var(--ease-glide)}
 .js .rv.in{opacity:1;transform:none}
-.site-head{position:sticky;top:0;z-index:110;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);transition:box-shadow .24s var(--ease-out)}
+.site-head{position:sticky;top:0;z-index:110;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:box-shadow .24s var(--ease-out)}
 .site-head.scrolled{box-shadow:var(--shadow-sm)}
-.head-in{display:flex;align-items:center;gap:28px;min-height:66px}
+.head-in{display:flex;align-items:center;gap:26px;min-height:68px;transition:min-height .24s var(--ease-out)}
+.site-head.scrolled .head-in{min-height:56px}
 .brand{display:inline-flex;align-items:center;flex:none}
-.brand img{display:block}
-.main-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
-.main-nav a{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:5px;color:var(--ink);font-weight:400;font-size:15px;transition:transform .14s var(--ease-spring),color .14s var(--ease-out)}
+.brand img{display:block;height:36px;width:auto;transition:height .24s var(--ease-out)}
+.site-head.scrolled .brand img{height:30px}
+.main-nav{margin-left:auto;display:flex;align-items:center;gap:2px}
+.main-nav a{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:6px;color:var(--ink);font-weight:400;font-size:15px;transition:transform .14s var(--ease-spring),color .14s var(--ease-out),background .14s var(--ease-out)}
 .main-nav a:hover{color:var(--accent);transform:scale(.98)}
 .main-nav a.active{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
 .main-nav .ico{width:16px;height:16px}
-.nav-sep{width:1px;height:22px;background:var(--border);margin:0 6px}
+.nav-drop-btn{font-family:inherit;background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:6px;color:var(--ink);font-weight:400;font-size:15px;transition:transform .14s var(--ease-spring),color .14s var(--ease-out)}
+.nav-drop-btn:hover{color:var(--accent)}
+.nav-drop-btn:active{transform:scale(.97)}
+.nav-drop-btn.active{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.nav-drop-btn .chev{width:15px;height:15px;transition:transform .22s var(--ease-spring)}
+.has-drop.open .chev{transform:rotate(180deg)}
+.nav-item.has-drop{position:relative}
+.drop-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,6px);width:332px;max-height:min(72vh,540px);overflow:auto;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:10px;opacity:0;visibility:hidden;transition:opacity .18s var(--ease-out),transform .22s var(--ease-glide),visibility .18s;z-index:130}
+.has-drop.open .drop-menu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.drop-menu a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:6px;color:var(--ink)}
+.drop-menu a:hover{background:var(--accent-soft);transform:none}
+.drop-item img{width:34px;height:34px;border-radius:8px;flex:none}
+.drop-item strong{display:block;font-size:14.5px;font-weight:600;line-height:1.25}
+.drop-item small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.drop-all{justify-content:space-between;border-top:1px solid #eef2f7;margin-top:6px;padding-top:12px;font-weight:600;color:var(--accent-d)}
+.head-actions{display:flex;align-items:center;gap:8px;flex:none;margin-left:6px}
+.head-icon{width:38px;height:38px;border-radius:6px;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);background:#fff;transition:transform .16s var(--ease-spring),border-color .16s var(--ease-out),color .16s var(--ease-out)}
+.head-icon:hover{border-color:var(--accent);color:var(--accent)}
+.head-icon:active{transform:scale(.94)}
+.head-icon .ico{width:17px;height:17px}
+.btn-head{padding:9px 15px;font-size:14.5px;border-radius:6px;white-space:nowrap}
 .nav-toggle{display:none;margin-left:auto;background:none;border:1px solid var(--border);border-radius:6px;width:42px;height:40px;cursor:pointer;padding:9px}
 .nav-toggle span{display:block;height:2px;background:var(--ink);margin:4px 0;border-radius:2px}
 .main-nav.open{display:flex}
@@ -526,7 +561,7 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .center-col .btn-row{justify-content:center}
 .notfound{padding:96px 0}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.build-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.hero-apps{max-width:520px}.feat-grid{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
-@media (max-width:720px){.main-nav{display:none;position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px 18px;box-shadow:var(--shadow-sm)}.main-nav.open{display:flex}.main-nav a{padding:11px 4px}.nav-sep{display:none}.nav-toggle{display:block}.head-in{position:relative}.cards{grid-template-columns:1fr}.build-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.hero-apps{grid-template-columns:repeat(4,1fr)}.foot-grid{grid-template-columns:1fr}.section{padding:52px 0}.facts-list>div{grid-template-columns:1fr;gap:2px}.link-row-main{min-width:0}}
+@media (max-width:720px){.main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px 18px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 60px);overflow:auto}.main-nav.open{display:flex}.main-nav a,.nav-drop-btn{padding:11px 4px;width:100%;justify-content:space-between;text-align:left}.nav-toggle{display:block}.head-in{position:relative}.nav-item.has-drop{position:static}.drop-menu{position:static;transform:none;width:auto;max-height:none;box-shadow:none;border:none;border-top:1px solid #eef2f7;border-radius:0;padding:4px 0 4px 12px;display:none;opacity:1;visibility:visible}.has-drop.open .drop-menu{display:block}.drop-all{border-top:none}.head-actions{margin-left:0}.head-actions .head-icon{display:none}.btn-head{padding:8px 12px;font-size:13.5px}.cards{grid-template-columns:1fr}.build-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.hero-apps{grid-template-columns:repeat(4,1fr)}.foot-grid{grid-template-columns:1fr}.section{padding:52px 0}.facts-list>div{grid-template-columns:1fr;gap:2px}.link-row-main{min-width:0}}
 @media (max-width:480px){.hero-apps{grid-template-columns:repeat(2,1fr)}.app-hero-icon{width:88px;height:88px;border-radius:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 `;
@@ -550,6 +585,18 @@ if("IntersectionObserver" in window&&revs.length){
   var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){var el=en.target;var sibs=Array.prototype.filter.call(el.parentNode?el.parentNode.children:[],function(c){return c.classList&&c.classList.contains("rv");});var idx=sibs.indexOf(el);el.style.transitionDelay=(Math.min(Math.max(idx,0),12)*70)+"ms";el.classList.add("in");io.unobserve(el);}});},{threshold:.1,rootMargin:"0px 0px -6% 0px"});
   revs.forEach(function(el){io.observe(el);});
 }else{revs.forEach(function(el){el.classList.add("in");});}
+var dropItem=document.getElementById("appsDropItem");
+var dropBtn=document.getElementById("appsDropBtn");
+if(dropItem&&dropBtn){
+  var setDrop=function(open){dropItem.classList.toggle("open",open);dropBtn.setAttribute("aria-expanded",open?"true":"false");};
+  dropBtn.addEventListener("click",function(e){e.stopPropagation();setDrop(!dropItem.classList.contains("open"));});
+  if(window.matchMedia("(hover:hover)").matches){
+    dropItem.addEventListener("mouseenter",function(){setDrop(true);});
+    dropItem.addEventListener("mouseleave",function(){setDrop(false);});
+  }
+  document.addEventListener("click",function(e){if(!dropItem.contains(e.target))setDrop(false);});
+  dropItem.addEventListener("keydown",function(e){if(e.key==="Escape"){setDrop(false);dropBtn.focus();}});
+}
 document.querySelectorAll(".fchip").forEach(function(btn){
   btn.addEventListener("click",function(){
     document.querySelectorAll(".fchip").forEach(function(b){b.classList.remove("on");b.setAttribute("aria-pressed","false");});
