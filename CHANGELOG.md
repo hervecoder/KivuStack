@@ -4,6 +4,16 @@ This changelog records significant public changes to the **KivuStack Ltd** compa
 
 ---
 
+## 2026-12-09 — Website v3 (Full Multi-Page Portfolio)
+
+* Rebuilt kivustack.pages.dev from the single-page hub into a full multi-page company site: Home, Apps index with category filters, one product page per app (Perime, Rwanda Radio, Menya Icyongereza, Indirimbo, GTA Cheat Codes, Currency Converter, Focus, Bulk Image Compressor, and Amazina y'Abana as Coming Soon), About, Contact, and a Privacy policies hub.
+* All store facts (titles, categories, downloads, ratings, update dates) verified against the live Google Play listings on 2026-12-09; app icons and screenshots downloaded from Play into `assets/apps/` (refresh with `scripts/fetch-store-media.cjs`). Site pages are generated data-first by `scripts/generate-site.cjs`.
+* Company identity aligned with the Play listing: KivuStack Ltd (Legal Entity: KIVUSOFT LTD), kivustack@prymetech.space, ndatimanah@gmail.com, +250 788 762 976, Musanze, Rwanda.
+* Deploy workflow now also publishes `apps/`, `about/`, `contact/` and `privacy/` sections.
+* No analytics or external requests added; self-hosted fonts and the brand system (navy/blue) retained and extended.
+
+---
+
 ## 2026-10-22 — Icon System & Interaction Motion (v2.1)
 
 * Iconized the remaining text-only UI: principles, leadership card, contact cards, featured product, primary/ghost CTAs, desktop and mobile navigation, footer links, breadcrumb/back links, and the 404 page. All icons are inline SVG symbols in a once-per-page sprite — no icon font, no CDN, no extra request.

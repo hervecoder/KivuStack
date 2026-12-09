@@ -36,24 +36,32 @@ We define and scope each initiative based on real requirements. Our flagship pro
 
 ## Products & Projects
 
-Official KivuStack products and projects are listed here as they are publicly launched. Each product will have its own repository and/or documentation describing its purpose, status, and usage.
+Official KivuStack products and projects are listed here as they are publicly launched. Each product has its own page on the website. Store facts below were verified against the live Google Play listings in December 2026.
 
-### Perime App — Officially launched
+### Live on Google Play
 
-**Perime App** — *a flagship product of KivuStack Ltd* — is a digital learning product designed to help users prepare for Rwanda's road rules examination. **Now available on Google Play.** Built by KivuStack Ltd.
+- **Perime App** (`com.perime.perimeapp`) — flagship; learn Rwanda's road rules and prepare for the driving licence exam. [Product page](https://kivustack.pages.dev/products/perime/) · [Google Play](https://play.google.com/store/apps/details?id=com.perime.perimeapp)
+- **Rwanda Radio: FM Live Stations** (`com.kivustack.radio`) — live Rwandan FM and online radio. [Product page](https://kivustack.pages.dev/products/radio/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.radio)
+- **Menya Icyongereza App** (`com.kivustack.igaicyongereza`) — learn English from Kinyarwanda, with exams and an offline dictionary. [Product page](https://kivustack.pages.dev/products/menya/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.igaicyongereza)
+- **Indirimbo zo mu Gitabo Zose** (`com.kivustack.indirimbozomugitabo`) — hymn books Gushimisha Imana and Agakiza on your phone. [Product page](https://kivustack.pages.dev/products/indirimbozimana/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.indirimbozomugitabo)
+- **Cheat Codes for 6 (VI) + All** (`com.kivustack.cheatcodes`) — offline GTA cheat-code reference. [Product page](https://kivustack.pages.dev/products/cheatcodes/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.cheatcodes)
+- **Currency Converter & Rates** (`com.kivustack.currencyconverter`) — 150+ currencies, gold, metals and crypto. [Product page](https://kivustack.pages.dev/products/currency-converter/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.currencyconverter)
+- **Study: Focus App Blocker Timer** (`com.kivustack.focus`) — focus timer, app blocker and screen-time limits. [Product page](https://kivustack.pages.dev/products/focus/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.focus)
+- **Bulk Image Compressor MB to KB** (`com.kivustack.bulkimagecompressor`) — offline photo compression to exact target sizes. [Product page](https://kivustack.pages.dev/products/bulk-image-compressor/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.bulkimagecompressor)
 
-- **Status:** Officially launched — Available on Google Play
-- **Platform:** Android
-- **Package ID:** `com.perime.perimeapp`
-- **Google Play:** https://play.google.com/store/apps/details?id=com.perime.perimeapp&pcampaignid=web_share
-- **Product page:** https://kivustack.pages.dev/products/perime/
-- **Company:** KivuStack Ltd
+Perime is an independent educational application intended to help users prepare for the driving licence examination; it is not a government service.
 
-Perime is an independent educational application intended to help users prepare for the driving licence examination.
+### Coming soon
 
-### More products are in development
+- **Amazina y'Abana** (`com.kivustack.amazinayabana`) — Kinyarwanda children's songs, in development. [Product page](https://kivustack.pages.dev/products/amazina/) (not yet on Google Play)
 
-KivuStack Ltd is developing additional digital products and applications that will be introduced as they reach public launch.
+### Website (v3 — multi-page)
+
+Pages: `/` home, `/apps/`, `/products/<slug>/` per app, `/about/`, `/contact/`, `/privacy/`. The site is generated data-first:
+
+- Edit app facts in `scripts/generate-site.cjs`, then run `node scripts/generate-site.cjs`
+- Refresh store media with `node scripts/fetch-store-media.cjs` (Play icons/screenshots into `assets/apps/`)
+- Push to `main` deploys GitHub Pages (`.github/workflows/pages.yml`) and Cloudflare Pages (`kivustack.pages.dev`)
 
 ## Technology
 
@@ -94,15 +102,23 @@ Additional documentation will be structured under `docs/` as the organization gr
 
 Official channels:
 
+- Email: kivustack@prymetech.space
+- Support: ndatimanah@gmail.com
+- WhatsApp: +250 788 762 976
 - GitHub: https://github.com/hervecoder/KivuStack
 - LinkedIn Company Page: https://www.linkedin.com/company/kivustack
+- Google Play developer page: https://play.google.com/store/apps/dev?id=9218212070994413108
 
-Additional contact channels will be published here as they are established.
+Company: KivuStack Ltd (Legal Entity: KIVUSOFT LTD), Kimonyi, Musezero, Kivumu, Musanze, Rwanda.
 
 ## Official Links
 
 - GitHub repository: https://github.com/hervecoder/KivuStack
 - Website: https://kivustack.pages.dev/
+- Apps: https://kivustack.pages.dev/apps/
+- About: https://kivustack.pages.dev/about/
+- Contact: https://kivustack.pages.dev/contact/
+- Privacy policies: https://kivustack.pages.dev/privacy/
 - Perime App — product page: https://kivustack.pages.dev/products/perime/
 - Perime App — Google Play: https://play.google.com/store/apps/details?id=com.perime.perimeapp&pcampaignid=web_share
 - LinkedIn (Company): https://www.linkedin.com/company/kivustack — KivuStack Ltd

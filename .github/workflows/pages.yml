@@ -36,6 +36,10 @@ jobs:
           cp google*.html _site/ 2>/dev/null || echo "no google verification file"
           cp -r assets _site/
           if [ -d products ]; then cp -r products _site/; fi
+          if [ -d apps ]; then cp -r apps _site/; fi
+          if [ -d about ]; then cp -r about _site/; fi
+          if [ -d contact ]; then cp -r contact _site/; fi
+          if [ -d privacy ]; then cp -r privacy _site/; fi
           echo "Pages artifact contents:"
           ls -R _site
           echo "--- Verify no company docs in artifact ---"
