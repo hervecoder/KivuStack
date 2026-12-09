@@ -41,6 +41,7 @@ jobs:
           if [ -d contact ]; then cp -r contact _site/; fi
           if [ -d privacy ]; then cp -r privacy _site/; fi
           if [ -d guides ]; then cp -r guides _site/; fi
+          if [ -d terms ]; then cp -r terms _site/; fi
           cp _headers _site/ 2>/dev/null || true
           echo "Pages artifact contents:"
           ls -R _site

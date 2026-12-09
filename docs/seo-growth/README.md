@@ -88,3 +88,33 @@ Indexing and ranking take time and cannot be guaranteed by any implementation;
 this setup makes every page eligible, crawlable, and structured for rich
 results. The Play listings (already ranking for app names) remain the primary
 discovery channel while website pages build long-tail visibility.
+
+6. Monitor indexing status weekly in Coverage/Pages (indexed vs excluded).
+7. Monitor search queries in Performance — replace keyword guesses in `SEO`
+   data with measured queries; never invent volumes.
+8. Track impressions and clicks per landing page; average position per query.
+9. Check country-level performance; only consider localized pages where real
+   demand + reviewed translations exist (then add matching `hreflang` pairs).
+10. Re-run the local verifier after every regeneration (links, JSON-LD parse,
+    unique titles/descriptions, single H1) before pushing.
+11. Keep `lastmod` honest: regenerate only when content actually changes.
+
+## Future app onboarding (reusable system)
+
+The generator is the system — new products never get a bespoke SEO build:
+
+1. Inspect the actual app (codebase/Play listing); record only verified facts.
+2. Add one `APPS` entry (name, package, category, downloads/rating if shown
+   on Play, support email, privacy URL, description, real features, safety).
+3. Add its `SEO` entry (audience, connectivity, countries, price, keywords
+   from live research, how-to steps, FAQs — all factual, no invented volumes).
+4. Download media with `scripts/fetch-store-media.cjs` (descriptive
+   `<slug>-screenshot-N` filenames) or copy the local icon if unpublished.
+5. Optionally add one `GUIDES` entry researched from real search questions.
+6. Run `node scripts/generate-site.cjs` — pages, schema, sitemap, header
+   dropdown and footer links update automatically. Do not index a page
+   until its content is complete (set `live:false` while unpublished).
+7. Verify (links/JSON-LD/preview), commit, push — both Pages pipelines
+   deploy automatically. Then submit the new URL in Search Console.
+8. Never reuse another product's keywords or copy; each entry is researched
+   from its own market.

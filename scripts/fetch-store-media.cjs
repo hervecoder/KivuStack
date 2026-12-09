@@ -66,7 +66,7 @@ async function main() {
     let i = 0;
     for (const { b, urls } of shots.slice(0, 6)) {
       i++;
-      const dest = path.join(dir, 'shot-' + i + '.webp');
+      const dest = path.join(dir, app.slug + '-screenshot-' + i + '.webp');
       try {
         const n = await download(b + '=w480-rw', dest);
         console.log(' ', app.slug, 'shot-' + i + '.webp', n);

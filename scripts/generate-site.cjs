@@ -178,7 +178,7 @@ function webpDims(file) {
 function shotsFor(slug) {
   const dir = path.join(ROOT, 'assets', 'apps', slug);
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => /^shot-\d+\.(webp|png|jpg)$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+  return fs.readdirSync(dir).filter((f) => /^[a-z0-9-]+-screenshot-\d+\.(webp|png|jpg)$/.test(f)).sort((a, b) => parseInt(a.match(/screenshot-(\d+)/)[1]) - parseInt(b.match(/screenshot-(\d+)/)[1]));
 }
 function sprite() {
   let block = '<svg class="sprite" aria-hidden="true" style="display:none"></svg>';
@@ -231,7 +231,7 @@ function header(prefix, active) {
     + '<button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span><span></span></button>'
     + '<nav class="main-nav" id="mainNav" aria-label="Primary">'
     + item('index.html', 'Home', 'home')
-    + '<div class="nav-item has-drop" id="appsDropItem"><button type="button" class="nav-drop-btn' + (active === 'apps' ? ' active' : '') + '" id="appsDropBtn" aria-haspopup="true" aria-expanded="false">Apps ' + chev + '</button>'
+    + '<div class="nav-item has-drop" id="appsDropItem"><a class="nav-drop-btn' + (active === 'apps' ? ' active' : '') + '" id="appsDropBtn" href="' + prefix + 'apps/" aria-haspopup="true" aria-expanded="false">Apps ' + chev + '</a>'
     + '<div class="drop-menu" id="appsDropMenu" role="menu" aria-label="All apps">' + dropItems + '<a class="drop-all" href="' + prefix + 'apps/" role="menuitem">View all apps ' + ico('i-arrow-right') + '</a></div></div>'
     + item('guides/', 'Guides', 'guides') + item('about/', 'About', 'about') + item('contact/', 'Contact', 'contact') + item('privacy/', 'Privacy', 'privacy')
     + '</nav>'
@@ -248,7 +248,7 @@ function footer(prefix) {
     + '<div class="foot-brand"><a class="brand brand-dark" href="' + prefix + 'index.html"><img src="' + prefix + 'assets/images/kivustack-logo-dark.svg" alt="KivuStack Ltd" width="148" height="36"></a>'
     + '<p>KivuStack Ltd builds useful, reliable and accessible software — mobile apps, web platforms and digital products made in Rwanda, for everyday use everywhere.</p>'
     + '<p class="foot-legal">KivuStack Ltd<br>Legal Entity: ' + COMPANY.legal + '<br>' + COMPANY.address + '</p></div>'
-    + '<nav class="foot-col" aria-label="Explore"><h4>Explore</h4><ul><li><a href="' + prefix + 'index.html">Home</a></li><li><a href="' + prefix + 'apps/">All apps</a></li><li><a href="' + prefix + 'about/">About KivuStack</a></li><li><a href="' + prefix + 'contact/">Contact</a></li><li><a href="' + prefix + 'guides/">Guides</a></li><li><a href="' + prefix + 'privacy/">Privacy policies</a></li></ul></nav>'
+    + '<nav class="foot-col" aria-label="Explore"><h4>Explore</h4><ul><li><a href="' + prefix + 'index.html">Home</a></li><li><a href="' + prefix + 'apps/">All apps</a></li><li><a href="' + prefix + 'about/">About KivuStack</a></li><li><a href="' + prefix + 'contact/">Contact</a></li><li><a href="' + prefix + 'guides/">Guides</a></li><li><a href="' + prefix + 'privacy/">Privacy policies</a></li><li><a href="' + prefix + 'terms/">Terms</a></li></ul></nav>'
     + '<nav class="foot-col" aria-label="Featured apps"><h4>Featured apps</h4><ul>' + appLinks + '</ul></nav>'
     + '<div class="foot-col"><h4>Contact</h4><ul class="foot-contact">'
     + '<li>' + ico('i-mail') + '<a href="mailto:' + COMPANY.email + '">' + COMPANY.email + '</a></li>'
@@ -284,7 +284,7 @@ function crumbs(prefix, label) {
 }
 function homePage() {
   const p = '';
-  const tiles = liveApps.map((a) => '<a class="hero-app rv" href="' + p + 'products/' + a.slug + '/"><img src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="" width="72" height="72" loading="lazy"><span>' + esc(a.short) + '</span></a>').join('');
+  const tiles = liveApps.map((a) => '<a class="hero-app rv" href="' + p + 'products/' + a.slug + '/"><img src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="" width="72" height="72" loading="eager" fetchpriority="low"><span>' + esc(a.short) + '</span></a>').join('');
   const feat = APPS.find((a) => a.slug === 'perime');
   const featShots = shotsFor('perime').slice(0, 3).map((f, i) => '<img src="' + p + 'assets/apps/perime/' + f + '" alt="Perime App screenshot ' + (i + 1) + '" loading="lazy" width="300" height="169">').join('');
   const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', email: COMPANY.email, telephone: '+250788762976', address: { '@type': 'PostalAddress', streetAddress: 'Kimonyi, Musezero, Kivumu', addressLocality: 'Musanze', addressCountry: 'RW' }, sameAs: [COMPANY.github, COMPANY.linkedin, COMPANY.playDev] }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KivuStack Ltd', url: BASE + '/', inLanguage: 'en', publisher: { '@type': 'Organization', name: 'KivuStack Ltd' } }];
@@ -345,10 +345,11 @@ function appPage(a) {
   const shots = shotsFor(a.slug);
   const shotUrls = shots.map((f) => BASE + '/assets/apps/' + a.slug + '/' + f);
   const publisherOrg = { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', sameAs: [COMPANY.playDev, COMPANY.github, COMPANY.linkedin] };
-  const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, alternateName: a.short !== a.name ? a.short : undefined, description: a.tagline, applicationCategory: a.live ? a.cat : 'MobileApplication', operatingSystem: 'Android', inLanguage: 'en', offers: a.live ? { '@type': 'Offer', price: '0', priceCurrency: 'USD' } : undefined, installUrl: a.live ? playUrl(a) : undefined, screenshot: shotUrls.length ? shotUrls : undefined, publisher: publisherOrg, author: publisherOrg };
+  const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: a.name, alternateName: a.short !== a.name ? a.short : undefined, description: a.tagline, applicationCategory: a.live ? a.cat : 'MobileApplication', operatingSystem: 'Android', inLanguage: 'en', offers: a.live ? { '@type': 'Offer', price: '0', priceCurrency: 'USD' } : undefined, installUrl: a.live ? playUrl(a) : undefined, image: BASE + '/assets/apps/' + a.slug + '/icon.webp', screenshot: shotUrls.length ? shotUrls : undefined, publisher: publisherOrg, author: publisherOrg };
   if (a.rating) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: a.rating, ratingCount: String(a.reviews) };
   const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Apps', item: BASE + '/apps/' }, { '@type': 'ListItem', position: 3, name: a.short, item: BASE + '/products/' + a.slug + '/' }] };
   const faqLd = (seo.faqs && seo.faqs.length) ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: seo.faqs.map((f) => ({ '@type': 'Question', name: f[0], acceptedAnswer: { '@type': 'Answer', text: f[1] } })) } : null;
+  const webPageLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: a.name + ' — KivuStack Ltd', url: BASE + '/products/' + a.slug + '/', inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'KivuStack Ltd', url: BASE + '/' } };
   const facts = [];
   const addF = (k, v) => { if (v) facts.push('<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'); };
   addF('Package ID', '<code>' + a.pkg + '</code>');
@@ -363,13 +364,14 @@ function appPage(a) {
   addF('Available for', seo.countries ? esc(seo.countries) : undefined);
   addF('Connectivity', seo.connectivity ? esc(seo.connectivity) : undefined);
   addF('Price', seo.price ? esc(seo.price) : undefined);
+  addF('Platform', a.live ? 'Android (Google Play)' : 'Android (planned)');
   addF('Support email', '<a href="mailto:' + a.support + '">' + a.support + '</a>');
   addF('Privacy policy', '<a href="' + a.privacy + '" target="_blank" rel="noopener">Open policy ' + ico('i-external') + '</a>' + (a.privacyTerms ? '<br><a href="' + a.privacyTerms + '" target="_blank" rel="noopener">Terms of Service</a>' : ''));
   const related = liveApps.filter((x) => x.slug !== a.slug).slice(0, 3);
   const gallery = shots.length ? '<section class="section alt"><div class="wrap"><div class="sec-head rv"><p class="kicker">Screenshots</p><h2>Inside the app</h2></div>'
     + '<div class="shots-head"><span class="shots-count">' + shots.length + ' screenshots from Google Play</span><span class="shots-nav"><button type="button" class="icon-btn" data-gallery-prev aria-label="Previous screenshots">' + ico('i-arrow-left') + '</button><button type="button" class="icon-btn" data-gallery-next aria-label="Next screenshots">' + ico('i-arrow-right') + '</button></span></div>'
-    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => { const d = webpDims(path.join(ROOT, 'assets', 'apps', a.slug, f)); return '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' app screenshot ' + (i + 1) + ' of ' + shots.length + ' from Google Play" loading="lazy" width="' + d.w + '" height="' + d.h + '">'; }).join('') + '</div></div></section>' : '';
-  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', [ld, crumbsLd, faqLd].filter(Boolean), BASE + '/assets/apps/' + a.slug + '/icon.webp')
+    + '<div class="shots rv" id="shotsRow">' + shots.map((f, i) => { const d = webpDims(path.join(ROOT, 'assets', 'apps', a.slug, f)); return '<img class="shot" src="' + p + 'assets/apps/' + a.slug + '/' + f + '" alt="' + esc(a.name) + ' app screenshot ' + (i + 1) + ' of ' + shots.length + ' from Google Play" loading="lazy" sizes="(max-width:720px) 82vw, 340px" width="' + d.w + '" height="' + d.h + '">'; }).join('') + '</div></div></section>' : '';
+  return head(p, a.name + ' — KivuStack Ltd', a.tagline + ' By KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ').', '/products/' + a.slug + '/', [ld, crumbsLd, faqLd, webPageLd].filter(Boolean), BASE + '/assets/apps/' + a.slug + '/icon.webp')
     + header(p, 'apps')
     + '<section class="page-hero"><div class="wrap">' + crumbs(p, a.short)
     + '<div class="app-hero"><img class="app-hero-icon rv" src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="' + esc(a.name) + ' icon" width="112" height="112">'
@@ -462,13 +464,15 @@ function guidePage(g) {
   const author = { '@type': 'Person', name: 'Herve NDATIMANA', jobTitle: 'Chief Executive Officer & Software Developer', worksFor: { '@type': 'Organization', name: 'KivuStack Ltd' } };
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: g.title, description: g.desc, inLanguage: 'en', datePublished: '2026-12-09', dateModified: '2026-12-09', author: author, publisher: { '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, logo: { '@type': 'ImageObject', url: BASE + '/assets/images/kivustack-icon.svg' } }, mainEntityOfPage: BASE + '/guides/' + g.slug + '/', about: a ? { '@type': 'SoftwareApplication', name: a.name } : undefined };
   const crumbsLd = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Guides', item: BASE + '/guides/' }, { '@type': 'ListItem', position: 3, name: g.title, item: BASE + '/guides/' + g.slug + '/' }] };
+  const webPageLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: g.title + ' — KivuStack Guides', url: BASE + '/guides/' + g.slug + '/', inLanguage: 'en', isPartOf: { '@type': 'WebSite', name: 'KivuStack Ltd', url: BASE + '/' } };
   const related = GUIDES.filter((x) => x.slug !== g.slug).slice(0, 3);
-  return head(p, g.title + ' — KivuStack Guides', g.desc, '/guides/' + g.slug + '/', [ld, crumbsLd], a ? BASE + '/assets/apps/' + a.slug + '/icon.webp' : undefined, 'article')
+  return head(p, g.title + ' — KivuStack Guides', g.desc, '/guides/' + g.slug + '/', [ld, crumbsLd, webPageLd], a ? BASE + '/assets/apps/' + a.slug + '/icon.webp' : undefined, 'article')
     + header(p, 'guides')
     + '<section class="page-hero"><div class="wrap"><p class="crumbs"><a href="' + p + 'index.html">Home</a> <span aria-hidden="true">/</span> <a href="' + p + 'guides/">Guides</a> <span aria-hidden="true">/</span> <span aria-current="page">' + esc(a ? a.short : '') + '</span></p>'
     + '<p class="eyebrow">KivuStack Guide</p><h1>' + esc(g.title) + '</h1><p class="lead">' + esc(g.desc) + '</p><p class="guide-meta">Updated December 9, 2026 · By Herve NDATIMANA, CEO & Software Developer, KivuStack Ltd</p></div></section>'
     + '<section class="section"><div class="wrap article-wrap"><article class="article">'
     + g.intro.map((t) => '<p class="body-copy rv">' + esc(t) + '</p>').join('')
+    + (a && shotsFor(a.slug).length ? '<figure class="article-figure rv"><img src="' + p + 'assets/apps/' + a.slug + '/' + shotsFor(a.slug)[0] + '" alt="' + esc(a.name) + ' — screenshot from Google Play" loading="lazy"><figcaption>' + esc(a.short) + ' — screenshot from the Google Play listing</figcaption></figure>' : '')
     + '<h2 class="sub-h rv">Step by step</h2><ol class="steps-list">' + g.steps.map((s) => '<li class="rv"><span>' + esc(s) + '</span></li>').join('') + '</ol>'
     + (g.tips ? '<h2 class="sub-h rv">Good to know</h2><ul class="check-list">' + g.tips.map((t) => '<li class="rv">' + ico('i-check') + '<span>' + esc(t) + '</span></li>').join('') + '</ul>' : '')
     + (g.sources ? '<div class="panel rv"><h3>Sources & further reading</h3><ul class="source-list">' + g.sources.map((s) => '<li><a href="' + s[1] + '" target="_blank" rel="noopener">' + esc(s[0]) + ' ' + ico('i-external') + '</a></li>').join('') + '</ul></div>' : '')
@@ -476,6 +480,20 @@ function guidePage(g) {
     + '</article></div></section>'
     + '<section class="section alt"><div class="wrap"><div class="sec-head rv"><p class="kicker">Keep reading</p><h2>More KivuStack guides</h2></div><div class="cards">' + related.map((x) => guideCard(x, p)).join('') + '</div></div></section>'
     + footer(p);
+}
+function termsPage() {
+  const p = '../';
+  return head(p, 'Terms of Service — KivuStack Ltd', 'Terms for using the KivuStack Ltd website (kivustack.pages.dev): app information accuracy, external Google Play links, intellectual property, and contact details.', '/terms/')
+    + header(p, '')
+    + '<section class="page-hero"><div class="wrap">' + crumbs(p, 'Terms') + '<p class="eyebrow">Legal</p><h1>Terms of Service — Website</h1><p class="lead">These terms cover kivustack.pages.dev. Each app has its own terms where applicable, linked from its product page and privacy hub.</p></div></section>'
+    + '<section class="section"><div class="wrap article-wrap"><article class="article">'
+    + '<h2 class="sub-h">1. About this website</h2><p class="body-copy">This website is published by KivuStack Ltd (Legal Entity: ' + COMPANY.legal + '), Kimonyi, Musezero, Kivumu, Musanze, Rwanda, to present the company’s own software products. App pages describe each product’s functionality as published on Google Play at the time of writing.</p>'
+    + '<h2 class="sub-h">2. App information & external links</h2><p class="body-copy">Features, availability, pricing and screenshots can change when apps are updated. The authoritative, current information for every app is its Google Play listing — follow the download buttons here to reach it. External links (including Google Play, GitHub and LinkedIn) are provided for convenience; KivuStack Ltd is not responsible for the content of external sites.</p>'
+    + '<h2 class="sub-h">3. Intellectual property</h2><p class="body-copy">Website content, branding and design are © 2026 KivuStack Ltd unless otherwise stated. App names, screenshots and icons shown here belong to their respective owners and are used to identify the products listed. Game and product names mentioned in guides (for example GTA) are trademarks of their respective owners; KivuStack guides are unofficial fan resources and are not affiliated with those owners.</p>'
+    + '<h2 class="sub-h">4. No warranty</h2><p class="body-copy">This website is provided “as is”, without warranty of any kind. We work to keep information accurate and current, but we do not guarantee that every page is complete or uninterrupted.</p>'
+    + '<h2 class="sub-h">5. Changes</h2><p class="body-copy">We may update these terms from time to time. The current version is always published on this page.</p>'
+    + '<h2 class="sub-h">6. Contact</h2><p class="body-copy">Developer: KivuStack Ltd (Legal Entity: ' + COMPANY.legal + ')<br>Email: <a href="mailto:' + COMPANY.email + '">' + COMPANY.email + '</a> / <a href="mailto:' + COMPANY.support + '">' + COMPANY.support + '</a><br>WhatsApp: +250 788 762 976</p>'
+    + '</article></div></section>' + footer(p);
 }
 function notFoundPage() {
   const p = '';
@@ -729,6 +747,9 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .app-cta h3{margin-bottom:4px}
 .guide-card .card-tag{min-height:96px}
 @media(max-width:640px){.app-cta{flex-direction:column}}
+.article-figure{margin:26px 0}
+.article-figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.article-figure figcaption{color:var(--muted);font-size:13.5px;margin-top:8px;text-align:center}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.build-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.hero-apps{max-width:520px}.feat-grid{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
 @media (max-width:720px){.main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px 18px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 60px);overflow:auto}.main-nav.open{display:flex}.main-nav a,.nav-drop-btn{padding:11px 4px;width:100%;justify-content:space-between;text-align:left}.nav-toggle{display:block}.head-in{position:relative}.nav-item.has-drop{position:static}.drop-menu{position:static;transform:none;width:auto;max-height:none;box-shadow:none;border:none;border-top:1px solid #eef2f7;border-radius:0;padding:4px 0 4px 12px;display:none;opacity:1;visibility:visible}.has-drop.open .drop-menu{display:block}.drop-all{border-top:none}.head-actions{margin-left:0}.head-actions .head-icon{display:none}.btn-head{padding:8px 12px;font-size:13.5px}.cards{grid-template-columns:1fr}.build-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.hero-apps{grid-template-columns:repeat(4,1fr)}.foot-grid{grid-template-columns:1fr}.section{padding:52px 0}.facts-list>div{grid-template-columns:1fr;gap:2px}.link-row-main{min-width:0}}
 @media (max-width:480px){.hero-apps{grid-template-columns:repeat(2,1fr)}.app-hero-icon{width:88px;height:88px;border-radius:20px}}
@@ -743,9 +764,26 @@ if(GA_ID&&/^G-[A-Z0-9]+$/.test(GA_ID)){
   window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};window.gtag("js",new Date());window.gtag("config",GA_ID);
 }
 function ksTrack(name,params){try{if(window.gtag&&GA_ID){window.gtag("event",name,params||{});}}catch(e){}}
+(function(){
+  var path=window.location.pathname.replace(/\\/$/,"")||"/";
+  var pm=path.match(/^\\/products\\/([a-z0-9-]+)$/);var gm=path.match(/^\\/guides\\/([a-z0-9-]+)$/);
+  if(pm){ksTrack("product_page_view",{app:pm[1]});}
+  else if(gm){ksTrack("article_view",{article:gm[1]});}
+})();
 document.addEventListener("click",function(e){
   var t=(e.target.closest&&e.target.closest("[data-track]"))||null;
   if(t){ksTrack(t.getAttribute("data-track"),{app:t.getAttribute("data-app")||undefined,link_url:t.href||undefined});}
+  else{
+    var a=(e.target.closest&&e.target.closest("a"))||null;
+    if(a){
+      var href=a.getAttribute("href")||"";
+      if(href.indexOf("mailto:")===0){ksTrack("contact_click",{method:"email",link_url:href});}
+      else if(href.indexOf("tel:")===0){ksTrack("contact_click",{method:"phone",link_url:href});}
+      else if(href.indexOf("wa.me")!==-1){ksTrack("contact_click",{method:"whatsapp",link_url:href});}
+      else if(a.hasAttribute("data-lang")){ksTrack("language_selection",{language:a.getAttribute("data-lang")});}
+      else if(href.charAt(0)!=="#"&&a.origin===window.location.origin){ksTrack("internal_navigation",{link_url:a.href});}
+    }
+  }
   var pb=(e.target.closest&&e.target.closest("a.play-btn"))||null;
   if(pb){try{var u=JSON.parse(sessionStorage.getItem("ks_utm")||"{}");var url=new URL(pb.href);Object.keys(u).forEach(function(k){url.searchParams.set(k,u[k]);});pb.href=url.toString();}catch(err){}}
 });
@@ -771,8 +809,10 @@ var dropItem=document.getElementById("appsDropItem");
 var dropBtn=document.getElementById("appsDropBtn");
 if(dropItem&&dropBtn){
   var setDrop=function(open){dropItem.classList.toggle("open",open);dropBtn.setAttribute("aria-expanded",open?"true":"false");};
-  dropBtn.addEventListener("click",function(e){e.stopPropagation();setDrop(!dropItem.classList.contains("open"));});
-  if(window.matchMedia("(hover:hover)").matches){
+  var hoverCap=window.matchMedia("(hover:hover)").matches;
+  dropBtn.addEventListener("click",function(e){if(!hoverCap){e.preventDefault();e.stopPropagation();setDrop(!dropItem.classList.contains("open"));}});
+  dropBtn.addEventListener("focus",function(){if(hoverCap)setDrop(true);});
+  if(hoverCap){
     dropItem.addEventListener("mouseenter",function(){setDrop(true);});
     dropItem.addEventListener("mouseleave",function(){setDrop(false);});
   }
@@ -826,8 +866,9 @@ function main() {
   writeFile('about/index.html', aboutPage());
   writeFile('contact/index.html', contactPage());
   writeFile('privacy/index.html', privacyPage());
+  writeFile('terms/index.html', termsPage());
   writeFile('404.html', notFoundPage());
-  const urls = [[BASE + '/', '1.0'], [BASE + '/apps/', '0.9']].concat(APPS.map((a) => [BASE + '/products/' + a.slug + '/', '0.8'])).concat([[BASE + '/guides/', '0.8']]).concat(GUIDES.map((g) => [BASE + '/guides/' + g.slug + '/', '0.7'])).concat([[BASE + '/about/', '0.7'], [BASE + '/contact/', '0.7'], [BASE + '/privacy/', '0.6']]);
+  const urls = [[BASE + '/', '1.0'], [BASE + '/apps/', '0.9']].concat(APPS.map((a) => [BASE + '/products/' + a.slug + '/', '0.8'])).concat([[BASE + '/guides/', '0.8']]).concat(GUIDES.map((g) => [BASE + '/guides/' + g.slug + '/', '0.7'])).concat([[BASE + '/about/', '0.7'], [BASE + '/contact/', '0.7'], [BASE + '/privacy/', '0.6'], [BASE + '/terms/', '0.5']]);
   writeFile('_headers', '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n\n/assets/*\n  Cache-Control: public, max-age=3600, stale-while-revalidate=86400\n');
   const sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '  <url><loc>' + u[0] + '</loc><lastmod>' + TODAY + '</lastmod><priority>' + u[1] + '</priority></url>').join('\n') + '\n</urlset>\n';
   writeFile('sitemap.xml', sm);
