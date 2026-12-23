@@ -12,6 +12,8 @@ const APPS = [
   { slug: 'currency-converter', id: 'com.kivustack.currencyconverter' },
   { slug: 'focus', id: 'com.kivustack.focus' },
   { slug: 'bulk-image-compressor', id: 'com.kivustack.bulkimagecompressor' },
+  { slug: 'hymnesetlouanges', id: 'com.kivustack.hymnesetlouanges' },
+  { slug: 'expense-tracker', id: 'com.kivustack.money.manager.budget' },
 ];
 const ROOT = process.argv[2] || path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'assets', 'apps');

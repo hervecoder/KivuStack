@@ -48,6 +48,8 @@ Official KivuStack products and projects are listed here as they are publicly la
 - **Currency Converter & Rates** (`com.kivustack.currencyconverter`) — 150+ currencies, gold, metals and crypto. [Product page](https://kivustack.pages.dev/products/currency-converter/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.currencyconverter)
 - **Study: Focus App Blocker Timer** (`com.kivustack.focus`) — focus timer, app blocker and screen-time limits. [Product page](https://kivustack.pages.dev/products/focus/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.focus)
 - **Bulk Image Compressor MB to KB** (`com.kivustack.bulkimagecompressor`) — offline photo compression to exact target sizes. [Product page](https://kivustack.pages.dev/products/bulk-image-compressor/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.bulkimagecompressor)
+- **Hymnes et Louanges: SDA Hymnal** (`com.kivustack.hymnesetlouanges`) — the complete French Seventh-day Adventist hymnal: 654 hymns, offline, smart search and Stage mode. [Product page](https://kivustack.pages.dev/products/hymnesetlouanges/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.hymnesetlouanges)
+- **Expense Tracker & Budget** (`com.kivustack.money.manager.budget`) — private, offline expense tracking, budgets, wallets, loans and PIN lock. [Product page](https://kivustack.pages.dev/products/expense-tracker/) · [Google Play](https://play.google.com/store/apps/details?id=com.kivustack.money.manager.budget)
 
 Perime is an independent educational application intended to help users prepare for the driving licence examination; it is not a government service.
 
