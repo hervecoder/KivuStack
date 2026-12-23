@@ -9,6 +9,7 @@ This changelog records significant public changes to the **KivuStack Ltd** compa
 * Added two newly published apps to the website: **Hymnes et Louanges: SDA Hymnal** (`products/hymnesetlouanges/`) and **Expense Tracker & Budget** (`products/expense-tracker/`), with descriptions, features, FAQs, privacy details, icons and screenshots from Google Play.
 * Refreshed all app facts from the live Google Play listings (2026-12-23): now **10 apps live**; Perime 5K+ downloads (updated Dec 12), Currency Converter 100+ (updated Dec 5), Bulk Image Compressor 50+ (updated Oct 12), Focus updated Dec 22, Indirimbo updated Dec 16; content ratings, privacy-policy URLs and the combined download lower bound (15,000+) updated.
 * Regenerated all pages, sitemap and headers with `scripts/generate-site.cjs`; added the two apps to `scripts/fetch-store-media.cjs`; updated README product list.
+* Fixed homepage flagship section: the three Perime App screenshots now show in a compact three-column row (scrollable on small screens) instead of full-width stacked images.
 
 ---
 

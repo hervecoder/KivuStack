@@ -304,7 +304,7 @@ function homePage() {
   const p = '';
   const tiles = liveApps.map((a) => '<a class="hero-app rv" href="' + p + 'products/' + a.slug + '/"><img src="' + p + 'assets/apps/' + a.slug + '/icon.webp" alt="" width="72" height="72" loading="eager" fetchpriority="low"><span>' + esc(a.short) + '</span></a>').join('');
   const feat = APPS.find((a) => a.slug === 'perime');
-  const featShots = shotsFor('perime').slice(0, 3).map((f, i) => '<img src="' + p + 'assets/apps/perime/' + f + '" alt="Perime App screenshot ' + (i + 1) + '" loading="lazy" width="300" height="169">').join('');
+  const featShots = shotsFor('perime').slice(0, 3).map((f, i) => '<img src="' + p + 'assets/apps/perime/' + f + '" alt="Perime App screenshot ' + (i + 1) + '" loading="lazy" width="480" height="1041">').join('');
   const ld = [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'KivuStack Ltd', legalName: COMPANY.legal, url: BASE + '/', email: COMPANY.email, telephone: '+250788762976', address: { '@type': 'PostalAddress', streetAddress: 'Kimonyi, Musezero, Kivumu', addressLocality: 'Musanze', addressCountry: 'RW' }, sameAs: [COMPANY.github, COMPANY.linkedin, COMPANY.playDev] }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'KivuStack Ltd', url: BASE + '/', inLanguage: 'en', publisher: { '@type': 'Organization', name: 'KivuStack Ltd' } }];
   return head(p, 'KivuStack Ltd — Software & Digital Products', 'KivuStack Ltd builds useful, reliable and accessible Android apps and digital products from Rwanda — Perime, Rwanda Radio, Menya Icyongereza, Indirimbo, Hymnes et Louanges, Expense Tracker, Currency Converter, Focus and more. Now on Google Play.', '/', ld)
     + header(p, 'home')
@@ -653,7 +653,7 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .feat-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:44px;align-items:center}
 .feat-icon{border-radius:18px;box-shadow:var(--shadow)}
 .feat-copy p{font-size:16.5px}
-.feat-shots{display:grid;grid-template-columns:1fr;gap:14px}
+.feat-shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .feat-shots img{width:100%;height:auto;border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .small-note{font-size:13.5px;color:var(--muted)}
 .build-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -768,8 +768,9 @@ code{font-family:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;font-si
 .article-figure{margin:26px 0}
 .article-figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--border);box-shadow:var(--shadow-sm)}
 .article-figure figcaption{color:var(--muted);font-size:13.5px;margin-top:8px;text-align:center}
-@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.build-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.hero-apps{max-width:520px}.feat-grid{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.build-grid{grid-template-columns:repeat(2,1fr)}.contact-grid{grid-template-columns:repeat(2,1fr)}.foot-grid{grid-template-columns:1fr 1fr}.hero-grid{grid-template-columns:1fr}.hero-apps{max-width:520px}.feat-grid{grid-template-columns:1fr}.feat-shots{max-width:560px}.two-col{grid-template-columns:1fr}}
 @media (max-width:720px){.main-nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px 18px;box-shadow:var(--shadow-sm);max-height:calc(100vh - 60px);overflow:auto}.main-nav.open{display:flex}.main-nav a,.nav-drop-btn{padding:11px 4px;width:100%;justify-content:space-between;text-align:left}.nav-toggle{display:block}.head-in{position:relative}.nav-item.has-drop{position:static}.drop-menu{position:static;transform:none;width:auto;max-height:none;box-shadow:none;border:none;border-top:1px solid #eef2f7;border-radius:0;padding:4px 0 4px 12px;display:none;opacity:1;visibility:visible}.has-drop.open .drop-menu{display:block}.drop-all{border-top:none}.head-actions{margin-left:0}.head-actions .head-icon{display:none}.btn-head{padding:8px 12px;font-size:13.5px}.cards{grid-template-columns:1fr}.build-grid{grid-template-columns:1fr}.contact-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.hero-apps{grid-template-columns:repeat(4,1fr)}.foot-grid{grid-template-columns:1fr}.section{padding:52px 0}.facts-list>div{grid-template-columns:1fr;gap:2px}.link-row-main{min-width:0}}
+@media (max-width:560px){.feat-shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.feat-shots img{flex:0 0 46%;width:46%;scroll-snap-align:start}}
 @media (max-width:480px){.hero-apps{grid-template-columns:repeat(2,1fr)}.app-hero-icon{width:88px;height:88px;border-radius:20px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 `;
